@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../core/di/injection_container.dart';
 import '../../domain/entities/device/device_entity.dart';
 import '../../domain/entities/geofence/geofence_entity.dart';
+import '../../domain/entities/geofence_mode/mode_condition_entity.dart';
 import '../../domain/entities/schedule/schedule_entity.dart';
 import '../../domain/entities/schedule/schedule_override_entity.dart';
 import '../../domain/entities/signup/person_entity.dart';
@@ -18,6 +19,7 @@ import '../blocs/landing/landing_bloc.dart';
 // import '../blocs/link_device/link_device_bloc.dart';
 import '../blocs/manage_devices/manage_devices_bloc.dart';
 import '../blocs/manage_users/manage_users_bloc.dart';
+import '../blocs/mode_condition/mode_condition_bloc.dart';
 import '../blocs/modes/mode_bloc.dart';
 import '../blocs/manage/manage_bloc.dart';
 import '../blocs/profile/profile_bloc.dart';
@@ -57,14 +59,19 @@ class DeviceDetailArgs {
 
 class AddGeofenceArgs {
   final GeofenceBloc bloc;
+  final ModeConditionBloc modeConditionBloc;
   final String deviceId;
   final LatLng initialCenter;
   final GeofenceEntity? existing;
+  final ModeConditionEntity? existingCondition;
+
   const AddGeofenceArgs({
     required this.bloc,
+    required this.modeConditionBloc,
     required this.deviceId,
     required this.initialCenter,
     this.existing,
+    this.existingCondition,
   });
 }
 
@@ -207,17 +214,24 @@ class AppRouter {
 
       case AppRoutes.addGeofence:
         final args = settings.arguments as AddGeofenceArgs;
-        return _slide(
-          settings,
-          BlocProvider.value(
-            value: args.bloc,
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider<GeofenceBloc>.value(value: args.bloc),
+              BlocProvider<ModeConditionBloc>.value(
+                value: args.modeConditionBloc,
+              ),
+            ],
             child: AddGeofencePage(
               deviceId: args.deviceId,
               initialCenter: args.initialCenter,
               existing: args.existing,
+              existingCondition: args.existingCondition,
             ),
           ),
         );
+
       case AppRoutes.geofencePreview:
         final args = settings.arguments as GeofencePreviewArgs;
         return _slide(settings, GeofencePreviewPage(geofence: args.geofence));
@@ -465,18 +479,22 @@ class AppRouter {
   static Future<T?> pushAddGeofence<T>(
     BuildContext context, {
     required GeofenceBloc bloc,
+    required ModeConditionBloc modeConditionBloc,
     required String deviceId,
     required LatLng initialCenter,
     GeofenceEntity? existing,
+    ModeConditionEntity? existingCondition,
   }) {
     return Navigator.pushNamed<T>(
       context,
       AppRoutes.addGeofence,
       arguments: AddGeofenceArgs(
         bloc: bloc,
+        modeConditionBloc: modeConditionBloc,
         deviceId: deviceId,
         initialCenter: initialCenter,
         existing: existing,
+        existingCondition: existingCondition,
       ),
     );
   }

@@ -8,12 +8,15 @@ import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_surfaces.dart';
 import 'geofence_address_section.dart';
 
-/// Name + collapsible address + active switch.
+/// Name + trigger mode + collapsible address + active switch.
 class GeofenceDetailsCard extends StatelessWidget {
   final TextEditingController controller;
   final GeofenceAddressFields addressFields;
   final bool isActive;
   final ValueChanged<bool> onActiveChanged;
+
+  /// Trigger mode dropdown, shown right below the name. Hidden when null.
+  final Widget? modeField;
 
   const GeofenceDetailsCard({
     super.key,
@@ -21,6 +24,7 @@ class GeofenceDetailsCard extends StatelessWidget {
     required this.addressFields,
     required this.isActive,
     required this.onActiveChanged,
+    this.modeField,
   });
 
   @override
@@ -46,6 +50,7 @@ class GeofenceDetailsCard extends StatelessWidget {
           validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Name is required' : null,
         ),
+        if (modeField != null) modeField!,
         GeofenceAddressSection(fields: addressFields),
         InsetRow(
           onTap: () => onActiveChanged(!isActive),

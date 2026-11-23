@@ -43,6 +43,10 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
   final _searchController = TextEditingController();
   String _query = '';
 
+  bool _geofencesReady = false;
+  bool _conditionsReady = false;
+  bool _checking = false;
+
   // TODO(logic): move cached lists to bloc state (keep last loaded data
   // while loading / operating).
   List<ModeConditionEntity> _conditions = const [];
@@ -81,18 +85,68 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     return null;
   }
 
-  void _openModeDialog(GeofenceEntity geofence) {
-    showDialog(
+  Future<bool?> _openModeDialog(
+    GeofenceEntity geofence, {
+    bool forced = false,
+  }) {
+    return showDialog<bool>(
       context: context,
+      barrierDismissible: !forced,
       builder: (_) => BlocProvider.value(
         value: context.read<ModeConditionBloc>(),
         child: ConfigureTriggerModeDialog(
           deviceId: widget.deviceId,
           geofence: geofence,
           existing: _conditionFor(geofence),
+          dismissible: !forced,
         ),
       ),
     );
+  }
+
+  void _scheduleModeCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkMissingModes());
+  }
+
+  Future<void> _checkMissingModes() async {
+    if (!mounted || _checking) return;
+    if (!_geofencesReady || !_conditionsReady) return;
+
+    // Only when this page is on top (no add page / dialog above it).
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    // Only on settled data, never mid-load or mid-save.
+    final geoState = context.read<GeofenceBloc>().state;
+    final modeState = context.read<ModeConditionBloc>().state;
+    if (geoState is! GeofenceLoaded) return;
+    if (modeState is! ModeConditionLoaded &&
+        modeState is! ModeConditionOperationError) {
+      return;
+    }
+
+    final missing = _geofences.where((g) => _conditionFor(g) == null).toList();
+    if (missing.isEmpty) return;
+
+    _checking = true;
+    final saved = await _openModeDialog(missing.first, forced: true);
+    _checking = false;
+
+    // The reload may have finished while the dialog was closing.
+    if (saved == true) _checkMissingModes();
+  }
+
+  Future<void> _openAddPage({GeofenceEntity? existing}) async {
+    await AppRouter.pushAddGeofence(
+      context,
+      bloc: context.read<GeofenceBloc>(),
+      modeConditionBloc: context.read<ModeConditionBloc>(),
+      deviceId: widget.deviceId,
+      initialCenter: widget.initialCenter,
+      existing: existing,
+      existingCondition: existing == null ? null : _conditionFor(existing),
+    );
+    // Covers the "geofence created but mode failed" case (no reload happens).
+    if (mounted) _checkMissingModes();
   }
 
   void _confirmDelete(BuildContext context, GeofenceEntity geofence) {
@@ -185,16 +239,6 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     );
   }
 
-  void _openAddPage({GeofenceEntity? existing}) {
-    AppRouter.pushAddGeofence(
-      context,
-      bloc: context.read<GeofenceBloc>(),
-      deviceId: widget.deviceId,
-      initialCenter: widget.initialCenter,
-      existing: existing,
-    );
-  }
-
   void _onTileTab(GeofenceEntity geofence) {
     if (geofence.coordinates.isEmpty) return;
 
@@ -210,7 +254,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     return BlocListener<ModeConditionBloc, ModeConditionState>(
       listener: (context, state) {
         if (state is ModeConditionLoaded) {
-          setState(() => _conditions = state.conditions);
+          setState(() {
+            _conditions = state.conditions;
+            _conditionsReady = true;
+          });
+          _scheduleModeCheck();
         } else if (state is ModeConditionCreated) {
           AppSnackBar.success(context, 'Trigger mode saved.');
         } else if (state is ModeConditionUpdated) {
@@ -218,7 +266,10 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         } else if (state is ModeConditionDeleted) {
           AppSnackBar.success(context, 'Trigger mode removed.');
         } else if (state is ModeConditionOperationError) {
-          AppSnackBar.error(context, state.message);
+          if (ModalRoute.of(context)?.isCurrent == true) {
+            AppSnackBar.error(context, state.message);
+          }
+          _scheduleModeCheck();
         }
       },
       child: Scaffold(
@@ -231,7 +282,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         body: BlocConsumer<GeofenceBloc, GeofenceState>(
           listener: (context, state) {
             if (state is GeofenceLoaded) {
-              setState(() => _geofences = state.geofences);
+              setState(() {
+                _geofences = state.geofences;
+                _geofencesReady = true;
+              });
+              _scheduleModeCheck();
             } else if (state is GeofenceDeleted) {
               AppSnackBar.success(context, 'Geofence deleted.');
             } else if (state is GeofenceAssigned) {

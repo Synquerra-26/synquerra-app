@@ -116,7 +116,7 @@ class ApiConstants {
 
   // ── Realtime (Soketi) ─────────────────────────────
   static const String soketiHost = 'websocket.synquerra.com';
-  static const int soketiPort = 6001;
+  static const int soketiPort = 443;
   static const String soketiKey = String.fromEnvironment('SOKETI_APP_KEY');
   static const bool soketiUseTLS = true;
 

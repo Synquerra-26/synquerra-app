@@ -6,29 +6,63 @@ import '../../network/api_constants.dart';
 class RealtimeConnection {
   PusherChannelsClient? _client;
   StreamSubscription? _connSub;
+  StreamSubscription? _lifecycleSub;
+  StreamSubscription? _clientEventSub;
   bool _connected = false;
 
   final _channels = <String, PublicChannel>{};
+  // Per-channel subscriptions so release() can cancel them (fixes small leak).
+  final _channelSubs = <String, List<StreamSubscription>>{};
   final _errors = StreamController<String>.broadcast();
   Stream<String> get errors => _errors.stream;
 
   void _ensureClient() {
     if (_client != null) return;
+
+    // 1. Built-in package logger: prints raw handshake / pusher:* messages.
+    //    If your version doesn't have this, delete the line.
+    PusherChannelsPackageLogger.enableLogs();
+
+    final scheme = ApiConstants.soketiUseTLS ? 'wss' : 'ws';
+
+    // 2. Log the exact config in use.
+    AppLogger.d(
+      'Realtime',
+      'Connecting: $scheme://${ApiConstants.soketiHost}:'
+          '${ApiConstants.soketiPort}/app/${ApiConstants.soketiKey}',
+    );
+
     _client = PusherChannelsClient.websocket(
       options: PusherChannelsOptions.fromHost(
-        scheme: ApiConstants.soketiUseTLS ? 'wss' : 'ws',
+        scheme: scheme,
         host: ApiConstants.soketiHost,
         key: ApiConstants.soketiKey,
         port: ApiConstants.soketiPort,
         shouldSupplyMetadataQueries: true,
         metadata: PusherChannelsOptionsMetadata.byDefault(),
       ),
-      connectionErrorHandler: (e, _, __) {
-        AppLogger.d('Realtime', 'Connection error: $e');
+      connectionErrorHandler: (e, st, __) {
+        AppLogger.d('Realtime', 'Connection error: $e\n$st');
         _connected = false;
         _errors.add(e.toString());
       },
     );
+
+    // 3. Lifecycle state (connecting / established / disconnected ...).
+    //    Also keeps _connected accurate on plain disconnects.
+    _lifecycleSub = _client!.lifecycleStream.listen((s) {
+      AppLogger.d('Realtime', 'Lifecycle: $s');
+      if (s != PusherChannelsClientLifeCycleState.establishedConnection) {
+        _connected = false;
+      }
+    });
+
+    // 4. Every raw client-level event (pusher:connection_established,
+    //    pusher:error with code 4001 = bad app key, etc).
+    _clientEventSub = _client!.eventStream.listen((e) {
+      AppLogger.d('Realtime', 'CLIENT event=${e.name} data=${e.data}');
+    });
+
     // Fires on first connect AND every reconnect, so all channels resubscribe.
     _connSub = _client!.onConnectionEstablished.listen((_) {
       _connected = true;
@@ -38,7 +72,17 @@ class RealtimeConnection {
         c.subscribeIfNotUnsubscribed();
       }
     });
-    _client!.connect();
+
+    // 5. Don't fire-and-forget connect(): surface failures.
+    _client!
+        .connect()
+        .then((_) {
+          AppLogger.d('Realtime', 'connect() future completed');
+        })
+        .catchError((Object e, StackTrace st) {
+          AppLogger.d('Realtime', 'connect() FAILED: $e\n$st');
+          _errors.add(e.toString());
+        });
   }
 
   /// Returns the channel (cached by name) and subscribes when possible.
@@ -47,16 +91,18 @@ class RealtimeConnection {
     final ch = _channels.putIfAbsent(name, () {
       AppLogger.d('Realtime', '+ channel created: $name');
       final c = _client!.publicChannel(name);
-      // RAW: every event on this channel, whatever its name
-      c.bindToAll().listen(
-        (e) => AppLogger.d(
-          'Realtime',
-          '[$name] RAW event=${e.name} data=${e.data}',
+      _channelSubs[name] = [
+        // RAW: every event on this channel, whatever its name
+        c.bindToAll().listen(
+          (e) => AppLogger.d(
+            'Realtime',
+            '[$name] RAW event=${e.name} data=${e.data}',
+          ),
         ),
-      );
-      c.whenSubscriptionSucceeded().listen(
-        (_) => AppLogger.d('Realtime', '✔ SUBSCRIBED: $name'),
-      );
+        c.whenSubscriptionSucceeded().listen(
+          (_) => AppLogger.d('Realtime', '✔ SUBSCRIBED: $name'),
+        ),
+      ];
       return c;
     });
     if (_connected) {
@@ -75,6 +121,12 @@ class RealtimeConnection {
       return;
     }
     AppLogger.d('Realtime', '✘ UNSUBSCRIBED: $name');
+    final subs = _channelSubs.remove(name);
+    if (subs != null) {
+      for (final s in subs) {
+        s.cancel();
+      }
+    }
     ch.unsubscribe();
   }
 
@@ -84,6 +136,11 @@ class RealtimeConnection {
       release(n);
     }
     await _connSub?.cancel();
+    await _lifecycleSub?.cancel();
+    await _clientEventSub?.cancel();
+    _connSub = null;
+    _lifecycleSub = null;
+    _clientEventSub = null;
     _client?.disconnect();
     _client = null;
     _connected = false;
