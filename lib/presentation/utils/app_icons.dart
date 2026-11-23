@@ -100,6 +100,7 @@ class AppIcons {
   static const IconData info = Icons.info_outline_rounded;
   static const IconData error = Icons.error_outline_rounded;
   static const IconData success = Icons.check_circle_rounded;
+  static const IconData emergency = Icons.phone;
 
   // ============================================================= schedules
   static const IconData schedule = Icons.calendar_month_rounded;

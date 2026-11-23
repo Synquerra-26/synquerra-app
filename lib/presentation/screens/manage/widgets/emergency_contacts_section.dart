@@ -5,6 +5,7 @@ import '../../../../domain/entities/settings/settings_entity.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../themes/app_tokens.dart';
 import '../../../themes/colors.dart';
+import '../../../utils/app_icons.dart';
 import '../../../utils/unit_formatter.dart';
 import '../../../widgets/app_motion_widgets.dart';
 import '../../../widgets/app_surfaces.dart';
@@ -49,7 +50,7 @@ class EmergencyContactsSection extends StatelessWidget {
           Row(
             children: [
               const IconTile(
-                icon: Icons.emergency_rounded,
+                icon: AppIcons.emergency,
                 background: AppColors.dangerContainer,
                 foreground: AppColors.danger,
               ),
@@ -61,10 +62,6 @@ class EmergencyContactsSection extends StatelessWidget {
                     Text(
                       'Emergency contacts',
                       style: AppTextStyles.sectionWithColor(context),
-                    ),
-                    Text(
-                      'Called when this device sends SOS',
-                      style: AppTextStyles.metaWithColor(context),
                     ),
                   ],
                 ),

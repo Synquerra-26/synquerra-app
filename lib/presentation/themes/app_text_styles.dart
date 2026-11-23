@@ -1,6 +1,5 @@
 // lib/presentation/themes/app_text_styles.dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 
 /// Centralized text styles using Google Fonts (Inter as primary, Plus Jakarta Sans as fallback).
@@ -9,26 +8,22 @@ class AppTextStyles {
   AppTextStyles._();
 
   // ===== FONT FAMILY CONFIGURATION =====
-  // Use Inter as primary font, Plus Jakarta Sans as fallback
   static const String _fontFamily = 'Inter';
-  static const String _fallbackFontFamily = 'Plus Jakarta Sans';
 
-  // Helper to create TextStyle with proper font family
   static TextStyle _style({
     required double fontSize,
     required FontWeight fontWeight,
     double? height,
     double? letterSpacing,
     Color? color,
-  }) => GoogleFonts.getFont(
-    _fontFamily,
+  }) => TextStyle(
+    fontFamily: _fontFamily,
     fontSize: fontSize,
     fontWeight: fontWeight,
     height: height,
     letterSpacing: letterSpacing,
     color: color,
-  ).copyWith(fontFamilyFallback: const [_fallbackFontFamily]);
-
+  );
   // ===== ROLE-BASED TYPOGRAPHY =====
   // display - Large, bold, high-emphasis text
   static TextStyle get display => _style(

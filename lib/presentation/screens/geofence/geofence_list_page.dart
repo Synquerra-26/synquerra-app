@@ -311,7 +311,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                             spacing: AppSpacing.smd,
                             children: [
                               _SectionHeader(
-                                title: 'Important',
+                                title: 'Smart Safe Places',
                                 count: '$used/${GeofenceSlot.totalSlots}',
                                 dotColor: AppColors.success,
                                 background: AppColors.successContainer,

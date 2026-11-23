@@ -41,7 +41,7 @@ class ModeDetailsSheet extends StatelessWidget {
       ('Low battery limit', '${mode.lowbatLimit}%'),
     ],
     'Configuration & status': [
-      ('Priority', '${mode.priority}'),
+      // ('Priority', '${mode.priority}'),
       (
         'Reconfirmation time',
         UnitFormatter.formatDuration(mode.reconfirmationTime),

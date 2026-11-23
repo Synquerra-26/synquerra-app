@@ -144,7 +144,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Track. Monitor. Protect.',
+                  'Safety When It Matters. Privacy When It Does Not.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: AppAlpha.overlay),
                     fontSize: 13,
