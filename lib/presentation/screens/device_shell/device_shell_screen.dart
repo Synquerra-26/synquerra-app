@@ -150,7 +150,7 @@ class _DeviceShellScreenState extends State<DeviceShellScreen> {
           NavigationDestination(
             icon: Icon(Icons.shield_outlined),
             selectedIcon: Icon(Icons.shield_rounded),
-            label: 'Geofence',
+            label: 'Safe Zones',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),

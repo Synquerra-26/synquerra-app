@@ -62,7 +62,7 @@ class BasicDetailsSection extends StatelessWidget {
         geofences.isNotEmpty;
 
     Widget geofenceDropdown() => AppDropdownField<String>(
-      label: 'Geofence Zone',
+      label: 'Safe Zone',
       value: selectedGeofenceId,
       items: [for (final z in geofences) z.id],
       itemLabel: (id) => geofences.firstWhere((z) => z.id == id).geofenceName,

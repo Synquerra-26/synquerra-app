@@ -68,13 +68,13 @@ class GeofenceAreaCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  'Geofence area',
+                  'Safe Zone area',
                   style: AppTextStyles.sectionWithColor(context),
                 ),
               ),
               IconButton(
                 onPressed: () => _pickColor(context),
-                tooltip: 'Geofence color',
+                tooltip: 'Safe Zone color',
                 icon: Icon(
                   AppIcons.palette,
                   size: AppSize.iconLg,

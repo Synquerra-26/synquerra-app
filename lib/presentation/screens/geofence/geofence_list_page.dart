@@ -153,7 +153,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Geofence'),
+        title: const Text('Delete Safe Zone'),
         content: Text(
           'Are you sure you want to delete "${geofence.geofenceName}"?',
         ),
@@ -274,11 +274,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Geofences')),
+        appBar: AppBar(title: const Text('Safe Zones')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openAddPage,
           icon: Icon(AppIcons.add),
-          label: const Text('New Geofence'),
+          label: const Text('New Safe Zone'),
         ),
         body: BlocConsumer<GeofenceBloc, GeofenceState>(
           listener: (context, state) {
@@ -289,11 +289,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
               });
               _scheduleModeCheck();
             } else if (state is GeofenceDeleted) {
-              AppSnackBar.success(context, 'Geofence deleted.');
+              AppSnackBar.success(context, 'Safe Zone deleted.');
             } else if (state is GeofenceAssigned) {
-              AppSnackBar.success(context, 'Geofence assigned to device.');
+              AppSnackBar.success(context, 'Safe Zone assigned to device.');
             } else if (state is GeofenceUnassigned) {
-              AppSnackBar.success(context, 'Geofence unassigned from device.');
+              AppSnackBar.success(context, 'Safe Zone unassigned from device.');
             } else if (state is GeofenceOperationError) {
               AppSnackBar.error(context, state.message);
             }
@@ -338,7 +338,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                       controller: _searchController,
                       onChanged: (v) => setState(() => _query = v),
                       decoration: InputDecoration(
-                        hintText: 'Search cloud geofences...',
+                        hintText: 'Search Safe Zones...',
                         prefixIcon: Icon(AppIcons.search),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
@@ -372,7 +372,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                             spacing: AppSpacing.smd,
                             children: [
                               _SectionHeader(
-                                title: 'Smart Safe Places',
+                                title: 'Smart Safe Zones',
                                 count: '$used/${GeofenceSlot.totalSlots}',
                                 dotColor: AppColors.success,
                                 background: AppColors.successContainer,
@@ -419,7 +419,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       spacing: AppSpacing.smd,
       children: [
         _SectionHeader(
-          title: 'General',
+          title: 'Safe Zones',
           count: '${items.length}',
           dotColor: AppColors.info,
           background: AppColors.infoContainer,
@@ -427,10 +427,10 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         if (items.isEmpty)
           AppEmptyState(
             icon: hasAnyCloud ? AppIcons.search : AppIcons.geofence,
-            title: hasAnyCloud ? 'No matches' : 'No cloud geofences yet',
+            title: hasAnyCloud ? 'No matches' : 'No Sade Zones yet',
             message: hasAnyCloud
-                ? 'No geofences match your search.'
-                : 'Tap New Geofence to create one.',
+                ? 'No Safe Zones match your search.'
+                : 'Tap New Safe Zone to create one.',
           ),
         for (final g in items)
           GeofenceListTile(

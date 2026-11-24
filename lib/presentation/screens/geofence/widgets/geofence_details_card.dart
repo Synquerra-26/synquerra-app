@@ -39,7 +39,7 @@ class GeofenceDetailsCard extends StatelessWidget {
           controller: controller,
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
-            labelText: 'Geofence name',
+            labelText: 'Safe Zone name',
             hintText: 'e.g. School Zone',
             prefixIcon: Icon(
               AppIcons.title,
@@ -69,7 +69,7 @@ class GeofenceDetailsCard extends StatelessWidget {
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      'Geofence will be visible on map',
+                      'Safe Zones will be visible on map',
                       style: AppTextStyles.metaWithColor(context),
                     ),
                   ],

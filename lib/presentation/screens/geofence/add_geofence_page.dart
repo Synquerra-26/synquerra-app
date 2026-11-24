@@ -198,16 +198,14 @@ class _AddGeofencePageState extends State<AddGeofencePage> {
           _savingMode = false;
           AppSnackBar.error(
             context,
-            'Geofence saved, but its trigger mode could not be saved. '
+            'Safe Zone saved, but its trigger mode could not be saved. '
             'You will be asked to set it again.',
           );
           Navigator.pop(context);
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(_isEditing ? 'Edit Geofence' : 'New Geofence'),
-        ),
+        appBar: AppBar(title: Text(_isEditing ? 'Edit Zone' : 'New Zone')),
         body: BlocConsumer<GeofenceBloc, GeofenceState>(
           listener: (context, state) {
             if (state is GeofenceCreated) {
@@ -266,7 +264,7 @@ class _AddGeofencePageState extends State<AddGeofencePage> {
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.sm),
                       child: AppButton(
-                        label: _isEditing ? 'Update Geofence' : 'Save Geofence',
+                        label: _isEditing ? 'Update Zone' : 'Save Zone',
                         isLoading: isLoading,
                         onPressed: _onSave,
                       ),

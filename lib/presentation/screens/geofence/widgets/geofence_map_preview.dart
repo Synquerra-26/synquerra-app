@@ -155,7 +155,7 @@ class _GeofenceMapPreviewState extends State<GeofenceMapPreview> {
                     ),
                     Expanded(
                       child: Text(
-                        'Tap to adjust geofence boundary',
+                        'Tap to adjust safe zone boundary',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.metaWithColor(

@@ -5,6 +5,7 @@ class ScheduleEntity extends Equatable {
   final String targetUserId;
   final String deviceId;
   final String geofenceId;
+  final String geofenceName;
   final String title;
   final String? description;
   final String startTime;
@@ -30,6 +31,7 @@ class ScheduleEntity extends Equatable {
     required this.targetUserId,
     required this.deviceId,
     required this.geofenceId,
+    required this.geofenceName,
     required this.title,
     this.description,
     required this.startTime,
@@ -57,6 +59,7 @@ class ScheduleEntity extends Equatable {
     targetUserId,
     deviceId,
     geofenceId,
+    geofenceName,
     title,
     description,
     startTime,
