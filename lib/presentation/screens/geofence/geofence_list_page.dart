@@ -180,17 +180,14 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
   }
 
   /// Cross button: confirm, then unassign by slot number only.
-  void _confirmUnassign(GeofenceSlot slot) {
-    final geofence = slot.geofence;
-    if (geofence == null) return;
-
+  void _confirmUnassign(GeofenceEntity geofence) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Unassign Geofence'),
+        title: const Text('Remove from Safe Places'),
         content: Text(
-          'Remove "${geofence.geofenceName}" from slot ${slot.index}? '
-          'It will go back to cloud geofences.',
+          'Remove "${geofence.geofenceName}" from Smart Safe Places? '
+          'It will go back to general geofences.',
         ),
         actions: [
           TextButton(
@@ -198,7 +195,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
             child: const Text('Cancel'),
           ),
           AppButton(
-            label: 'Unassign',
+            label: 'Remove',
             fullWidth: false,
             backgroundColor: AppColors.danger,
             foregroundColor: AppColors.onDanger,
@@ -218,14 +215,18 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
   }
 
   /// Plus button on an empty slot: pick a cloud geofence, then assign it.
-  Future<void> _assignToSlot(
-    GeofenceSlot slot,
+  /// Picks a general geofence and puts it in the lowest free slot.
+  /// Slots are in number order, so the first empty one is the lowest.
+  Future<void> _addToSafePlaces(
+    List<GeofenceSlot> slots,
     List<GeofenceEntity> cloudGeofences,
   ) async {
+    final free = slots.where((s) => s.isEmpty).firstOrNull;
+    if (free == null) return;
+
     final picked = await showSelectCloudGeofenceDialog(
       context,
       cloudGeofences: cloudGeofences,
-      slotNumber: '${slot.index}',
     );
 
     if (picked == null || !mounted) return;
@@ -234,7 +235,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       GeofenceAssign(
         deviceId: widget.deviceId,
         geofenceId: picked.id,
-        geofenceNumber: slot.number,
+        geofenceNumber: free.number,
       ),
     );
   }
@@ -307,7 +308,12 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
             // Device section is a fixed 3-slot layout built from ALL
             // geofences (search does not hide slots).
             final slots = GeofenceSlot.fromGeofences(geofences);
-            final used = slots.where((s) => !s.isEmpty).length;
+            final safe = [
+              for (final s in slots)
+                if (s.geofence != null) s.geofence!,
+            ];
+            final used = safe.length;
+            final hasFreeSlot = used < GeofenceSlot.totalSlots;
 
             final cloudAll = geofences.where((g) => !g.isSyncToDevice).toList();
             final cloudFiltered = _filtered(cloudAll);
@@ -372,11 +378,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                                 background: AppColors.successContainer,
                               ),
                               DeviceGeofenceSlots(
-                                slots: slots,
+                                geofences: safe,
+                                canAdd: hasFreeSlot,
                                 modeNameFor: (g) =>
                                     _conditionFor(g)?.mode?.name,
-                                onAddToSlot: (slot) =>
-                                    _assignToSlot(slot, cloudAll),
+                                onAdd: () => _addToSafePlaces(slots, cloudAll),
                                 onTap: _onTileTab,
                                 onEdit: (g) => _openAddPage(existing: g),
                                 onDelete: (g) => _confirmDelete(context, g),

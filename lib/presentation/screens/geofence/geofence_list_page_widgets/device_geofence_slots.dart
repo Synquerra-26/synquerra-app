@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../domain/entities/geofence/geofence_entity.dart';
-import '../../../../domain/entities/geofence/geofence_slot.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../themes/app_tokens.dart';
 import '../../../themes/colors.dart';
@@ -10,23 +9,27 @@ import '../../../utils/app_icons.dart';
 import '../../../widgets/app_surfaces.dart';
 import 'geofence_list_tile.dart';
 
-/// Fixed 3-slot "Synced to device" section.
-/// Empty slot -> assign tile. Filled slot -> regular geofence tile.
+/// "Smart Safe Places" section: the geofences already on the device, plus one
+/// add button. No slot numbers or empty placeholders are shown.
 class DeviceGeofenceSlots extends StatelessWidget {
-  final List<GeofenceSlot> slots;
+  final List<GeofenceEntity> geofences;
+
+  /// False when every safe place is used (the add tile is shown disabled).
+  final bool canAdd;
   final String? Function(GeofenceEntity) modeNameFor;
-  final void Function(GeofenceSlot slot) onAddToSlot;
+  final VoidCallback onAdd;
   final void Function(GeofenceEntity) onTap;
   final void Function(GeofenceEntity) onEdit;
   final void Function(GeofenceEntity) onDelete;
   final void Function(GeofenceEntity) onMode;
-  final void Function(GeofenceSlot slot) onUnassign;
+  final void Function(GeofenceEntity) onUnassign;
 
   const DeviceGeofenceSlots({
     super.key,
-    required this.slots,
+    required this.geofences,
+    required this.canAdd,
     required this.modeNameFor,
-    required this.onAddToSlot,
+    required this.onAdd,
     required this.onTap,
     required this.onEdit,
     required this.onDelete,
@@ -40,33 +43,30 @@ class DeviceGeofenceSlots extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.smd,
       children: [
-        for (final slot in slots)
-          slot.isEmpty
-              ? _EmptySlotTile(slot: slot, onTap: () => onAddToSlot(slot))
-              : GeofenceListTile(
-                  geofence: slot.geofence!,
-                  modeName: modeNameFor(slot.geofence!),
-                  onTap: () => onTap(slot.geofence!),
-                  onEdit: () => onEdit(slot.geofence!),
-                  onDelete: () => onDelete(slot.geofence!),
-                  onMode: () => onMode(slot.geofence!),
-                  onUnassign: () => onUnassign(slot),
-                ),
+        for (final g in geofences)
+          GeofenceListTile(
+            geofence: g,
+            modeName: modeNameFor(g),
+            onTap: () => onTap(g),
+            onEdit: () => onEdit(g),
+            onDelete: () => onDelete(g),
+            onMode: () => onMode(g),
+            onUnassign: () => onUnassign(g),
+          ),
+        if (canAdd) _AddSafePlaceTile(onTap: onAdd),
       ],
     );
   }
 }
 
-class _EmptySlotTile extends StatelessWidget {
-  final GeofenceSlot slot;
+class _AddSafePlaceTile extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _EmptySlotTile({required this.slot, required this.onTap});
+  const _AddSafePlaceTile({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      // tint: AppColors.primarySubtle(context),
       padding: EdgeInsets.zero,
       child: Material(
         type: MaterialType.transparency,
@@ -93,11 +93,11 @@ class _EmptySlotTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Slot ${slot.index}',
+                        'Add to Smart Safe Places',
                         style: AppTextStyles.sectionWithColor(context),
                       ),
                       Text(
-                        'Tap to assign a geofence',
+                        'Choose from your general geofences',
                         style: AppTextStyles.metaWithColor(context),
                       ),
                     ],
