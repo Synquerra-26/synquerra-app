@@ -178,9 +178,8 @@ class ManageBloc extends Bloc<ManageEvent, ManageState> {
     if (state is! ManageLoaded) return;
     final current = state as ManageLoaded;
 
-    // Empty input keeps the existing number
-    final phone1 = _resolveNumber(event.phoneNum1, current.settings.phoneNum1);
-    final phone2 = _resolveNumber(event.phoneNum2, current.settings.phoneNum2);
+    final phone1 = _clean(event.phoneNum1);
+    final phone2 = phone1.isEmpty ? '' : _clean(event.phoneNum2);
 
     emit(current.copyWith(isUpdatingSettings: true));
 
@@ -221,10 +220,8 @@ class ManageBloc extends Bloc<ManageEvent, ManageState> {
     );
   }
 
-  String _resolveNumber(String? input, String? existing) {
+  String _clean(String? input) {
     final v = input?.trim() ?? '';
-    if (v.isNotEmpty) return v;
-    final e = existing ?? '';
-    return (e == 'No Primary Number' || e == 'No Secondary Number') ? '' : e;
+    return (v == 'No Primary Number' || v == 'No Secondary Number') ? '' : v;
   }
 }

@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/error/app_exceptions.dart';
-import '../session_expired_notifier.dart';
 
 class ErrorInterceptor extends Interceptor {
   // final FlutterSecureStorage _storage;

@@ -51,15 +51,20 @@ class AppIcons {
     return Icons.thermostat_rounded;
   }
 
-  /// Pair with [alertColor].
-  static IconData alert(AlertSeverity severity) {
+  static IconData alertIcon(AlertSeverity severity) {
     switch (severity) {
       case AlertSeverity.critical:
         return Icons.error_rounded;
+      case AlertSeverity.high:
+        return Icons.report_rounded;
+      case AlertSeverity.medium:
+        return Icons.priority_high_rounded;
       case AlertSeverity.warning:
         return Icons.warning_amber_rounded;
       case AlertSeverity.advisory:
         return Icons.info_rounded;
+      case AlertSeverity.info:
+        return Icons.info_outline_rounded;
     }
   }
 

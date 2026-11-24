@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum AlertSeverity { critical, advisory, warning }
+enum AlertSeverity { info, advisory, warning, medium, high, critical }
 
 enum AlertType { alert, error }
 
@@ -14,7 +14,6 @@ class AlertEntity extends Equatable {
   final bool isAcknowledged;
   final String description;
   final String createdAt;
-  final String updatedAt;
 
   const AlertEntity({
     required this.id,
@@ -26,7 +25,6 @@ class AlertEntity extends Equatable {
     required this.isAcknowledged,
     required this.description,
     required this.createdAt,
-    required this.updatedAt,
   });
 
   bool get isCritical => severity == AlertSeverity.critical;
@@ -42,6 +40,5 @@ class AlertEntity extends Equatable {
     isAcknowledged,
     description,
     createdAt,
-    updatedAt,
   ];
 }

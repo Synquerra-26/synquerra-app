@@ -50,16 +50,11 @@ Color temperatureColor(dynamic temp) {
   return AppColors.success;
 }
 
-Color alertColor(AlertEntity alert) {
-  switch (alert.severity) {
-    case AlertSeverity.critical:
-      return AppColors.danger;
-    case AlertSeverity.warning:
-      return AppColors.warning;
-    case AlertSeverity.advisory:
-      return AppColors.success;
-  }
-}
+Color alertColor(AlertEntity alert) => switch (alert.severity) {
+  AlertSeverity.critical || AlertSeverity.high => AppColors.danger,
+  AlertSeverity.medium || AlertSeverity.warning => AppColors.warning,
+  AlertSeverity.advisory || AlertSeverity.info => AppColors.success,
+};
 
 Color deviceSeverityColor(List<dynamic> deviceAlerts) {
   final hasCritical = deviceAlerts.any(

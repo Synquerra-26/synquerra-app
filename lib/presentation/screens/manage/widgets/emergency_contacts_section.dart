@@ -31,18 +31,22 @@ class EmergencyContactsSection extends StatelessWidget {
     this.onSaveContacts,
   });
 
-  void _edit(BuildContext context) {
+  void _edit(BuildContext context, {ContactField field = ContactField.both}) {
     if (isUpdating) return;
     showEditContactsSheet(
       context,
       primary: _value(settings.phoneNum1),
       secondary: _value(settings.phoneNum2),
+      field: field,
       onSave: (p1, p2) => onSaveContacts?.call(p1, p2),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final hasPrimary = _value(settings.phoneNum1).isNotEmpty;
+    final hasSecondary = _value(settings.phoneNum2).isNotEmpty;
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +85,8 @@ class EmergencyContactsSection extends StatelessWidget {
                             ),
                           ),
                         )
-                      : TextButton.icon(
+                      : hasPrimary
+                      ? TextButton.icon(
                           key: const ValueKey('edit'),
                           onPressed: () => _edit(context),
                           icon: const Icon(
@@ -89,7 +94,8 @@ class EmergencyContactsSection extends StatelessWidget {
                             size: AppSize.iconSm,
                           ),
                           label: const Text('Edit'),
-                        ),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('none')),
                 ),
               ),
             ],
@@ -102,23 +108,27 @@ class EmergencyContactsSection extends StatelessWidget {
               children: [
                 _ContactTile(
                   role: 'Primary',
-                  badge: 'Called first',
+                  // badge: '',
                   number: _value(settings.phoneNum1),
                   emptyText: _kNoPrimary,
                   isPrimary: true,
-                  // onTap: () => _edit(context),
-                  onTap: () => {},
+                  onTap: hasPrimary
+                      ? () {}
+                      : () => _edit(context, field: ContactField.primary),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                _ContactTile(
-                  role: 'Secondary',
-                  badge: 'Backup',
-                  number: _value(settings.phoneNum2),
-                  emptyText: _kNoSecondary,
-                  isPrimary: false,
-                  // onTap: () => _edit(context),
-                  onTap: () => {},
-                ),
+                if (hasPrimary) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _ContactTile(
+                    role: 'Secondary',
+                    badge: 'Backup',
+                    number: _value(settings.phoneNum2),
+                    emptyText: _kNoSecondary,
+                    isPrimary: false,
+                    onTap: hasSecondary
+                        ? () {}
+                        : () => _edit(context, field: ContactField.secondary),
+                  ),
+                ],
               ],
             ),
           ),
@@ -130,7 +140,7 @@ class EmergencyContactsSection extends StatelessWidget {
 
 class _ContactTile extends StatelessWidget {
   final String role;
-  final String badge;
+  final String? badge;
   final String number;
   final String emptyText;
   final bool isPrimary;
@@ -138,7 +148,7 @@ class _ContactTile extends StatelessWidget {
 
   const _ContactTile({
     required this.role,
-    required this.badge,
+    this.badge,
     required this.number,
     required this.emptyText,
     required this.isPrimary,
@@ -183,16 +193,18 @@ class _ContactTile extends StatelessWidget {
                     Row(
                       children: [
                         Text(role, style: AppTextStyles.metaWithColor(context)),
-                        const SizedBox(width: AppSpacing.sm),
-                        _Pill(
-                          label: badge,
-                          background: isPrimary
-                              ? AppColors.successContainer
-                              : AppColors.offlineContainer,
-                          foreground: isPrimary
-                              ? AppColors.success
-                              : AppColors.offline,
-                        ),
+                        if (badge != null) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          _Pill(
+                            label: badge!,
+                            background: isPrimary
+                                ? AppColors.successContainer
+                                : AppColors.offlineContainer,
+                            foreground: isPrimary
+                                ? AppColors.success
+                                : AppColors.offline,
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
