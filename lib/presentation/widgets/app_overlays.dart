@@ -69,7 +69,33 @@ Future<T?> showAppBottomSheet<T>(
   context: context,
   isDismissible: isDismissible,
   enableDrag: enableDrag,
+  showDragHandle: false, // we draw our own, so it's always visible
   isScrollControlled: true,
   useSafeArea: true,
-  builder: builder,
+  builder: (sheetContext) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const _SheetHandle(),
+      Flexible(child: builder(sheetContext)),
+    ],
+  ),
 );
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: Container(
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppColors.textSecondary(context).withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}

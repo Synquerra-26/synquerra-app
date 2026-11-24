@@ -9,6 +9,7 @@ import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_motion_widgets.dart';
 import '../../widgets/app_surfaces.dart';
 import 'manage_devices_skeleton.dart';
+import 'widgets/assign_member_sheet.dart';
 import 'widgets/manage_device_card.dart';
 
 class ManageDevicesScreen extends StatefulWidget {
@@ -17,9 +18,17 @@ class ManageDevicesScreen extends StatefulWidget {
   final String currentUserId;
   final String currentUserFullName;
   final Future<void> Function()? onRefresh;
-  final Function(String deviceId, String personId, String associationType)?
+  final Future<bool> Function(
+    String deviceId,
+    String personId,
+    String associationType,
+  )?
   onAssignDevice;
-  final Function(String deviceId, String personId, String associationType)?
+  final Future<bool> Function(
+    String deviceId,
+    String personId,
+    String associationType,
+  )?
   onUnassignDevice;
   final bool isLoading;
   const ManageDevicesScreen({
@@ -42,31 +51,57 @@ class _ManageDevicesScreenState extends State<ManageDevicesScreen> {
   // TODO(logic): ManageDevicesLoaded already exposes processingDeviceId.
   // Read it from the bloc instead of tracking it here.
   String? _processingDeviceId;
+  bool _carrierSheetOpen = false;
 
   List<DeviceEntity> get _unassignedDevices => widget.devices.unassignedDevices;
   List<DeviceEntity> get _assignedDevices => widget.devices.assignedDevices;
   List<DeviceEntity> get _ownedDevices => widget.devices.ownedDevices;
-
-  Future<void> _handleAssign(
+  Future<bool> _handleAssign(
     String deviceId,
     String personId,
-    String associationType,
+    String type,
   ) async {
-    if (widget.onAssignDevice == null) return;
+    if (widget.onAssignDevice == null) return false;
     setState(() => _processingDeviceId = deviceId);
-    await widget.onAssignDevice!(deviceId, personId, associationType);
+    final ok = await widget.onAssignDevice!(deviceId, personId, type);
     if (mounted) setState(() => _processingDeviceId = null);
+    return ok;
   }
 
   Future<void> _handleUnassign(
     String deviceId,
     String personId,
-    String associationType,
+    String type,
   ) async {
     if (widget.onUnassignDevice == null) return;
     setState(() => _processingDeviceId = deviceId);
-    await widget.onUnassignDevice!(deviceId, personId, associationType);
-    if (mounted) setState(() => _processingDeviceId = null);
+    final ok = await widget.onUnassignDevice!(deviceId, personId, type);
+    if (!mounted) return;
+    setState(() => _processingDeviceId = null);
+
+    if (ok && type == 'carrier') _promptForCarrier(deviceId);
+  }
+
+  Future<void> _promptForCarrier(String deviceId) async {
+    if (!mounted || _carrierSheetOpen) return;
+    final device = widget.devices.where((d) => d.id == deviceId).firstOrNull;
+    if (device == null) return;
+
+    _carrierSheetOpen = true;
+    await AssignMemberSheet.show(
+      context,
+      device: device,
+      currentUserId: widget.currentUserId,
+      currentUserFullName: widget.currentUserFullName,
+      relationships: widget.relationships,
+      carrierOnly: true,
+      dismissible: false,
+      onAssign: (personId, type) async {
+        final ok = await _handleAssign(deviceId, personId, type);
+        if (!ok && mounted) _promptForCarrier(deviceId); // failed: ask again
+      },
+    );
+    _carrierSheetOpen = false;
   }
 
   Widget _card(DeviceEntity device) => ManageDeviceCard(
