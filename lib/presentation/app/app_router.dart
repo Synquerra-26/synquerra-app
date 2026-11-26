@@ -61,6 +61,7 @@ class AddGeofenceArgs {
   final GeofenceBloc bloc;
   final ModeConditionBloc modeConditionBloc;
   final String deviceId;
+  final String carrier;
   final LatLng initialCenter;
   final GeofenceEntity? existing;
   final ModeConditionEntity? existingCondition;
@@ -69,6 +70,7 @@ class AddGeofenceArgs {
     required this.bloc,
     required this.modeConditionBloc,
     required this.deviceId,
+    required this.carrier,
     required this.initialCenter,
     this.existing,
     this.existingCondition,
@@ -203,12 +205,17 @@ class AppRouter {
       case AppRoutes.geofence:
         final args = settings.arguments as Map<String, dynamic>;
         final deviceId = args['deviceId'] as String;
+        final carrier = args['carrier'] as String;
         final center = args['center'] as LatLng;
         return _slide(
           settings,
           BlocProvider(
             create: (_) => sl<GeofenceBloc>(),
-            child: GeofenceListPage(deviceId: deviceId, initialCenter: center),
+            child: GeofenceListPage(
+              deviceId: deviceId,
+              carrier: carrier,
+              initialCenter: center,
+            ),
           ),
         );
 
@@ -226,6 +233,7 @@ class AppRouter {
             child: AddGeofencePage(
               deviceId: args.deviceId,
               initialCenter: args.initialCenter,
+              carrier: args.carrier,
               existing: args.existing,
               existingCondition: args.existingCondition,
             ),
@@ -461,12 +469,13 @@ class AppRouter {
   static Future<T?> pushGeofenceList<T>(
     BuildContext context, {
     required String deviceId,
+    required String carrier,
     required LatLng center,
   }) {
     return Navigator.pushNamed<T>(
       context,
       AppRoutes.geofence,
-      arguments: {'deviceId': deviceId, 'center': center},
+      arguments: {'deviceId': deviceId, 'carrier': carrier, 'center': center},
     );
   }
 
@@ -481,6 +490,7 @@ class AppRouter {
     required GeofenceBloc bloc,
     required ModeConditionBloc modeConditionBloc,
     required String deviceId,
+    required String carrier,
     required LatLng initialCenter,
     GeofenceEntity? existing,
     ModeConditionEntity? existingCondition,
@@ -492,6 +502,7 @@ class AppRouter {
         bloc: bloc,
         modeConditionBloc: modeConditionBloc,
         deviceId: deviceId,
+        carrier: carrier,
         initialCenter: initialCenter,
         existing: existing,
         existingCondition: existingCondition,

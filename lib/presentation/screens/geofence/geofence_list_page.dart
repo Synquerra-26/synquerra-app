@@ -27,11 +27,13 @@ import 'geofence_list_skeleton.dart';
 
 class GeofenceListPage extends StatefulWidget {
   final String deviceId;
+  final String carrier;
   final LatLng initialCenter;
 
   const GeofenceListPage({
     super.key,
     required this.deviceId,
+    required this.carrier,
     required this.initialCenter,
   });
 
@@ -141,6 +143,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       bloc: context.read<GeofenceBloc>(),
       modeConditionBloc: context.read<ModeConditionBloc>(),
       deviceId: widget.deviceId,
+      carrier: widget.carrier,
       initialCenter: widget.initialCenter,
       existing: existing,
       existingCondition: existing == null ? null : _conditionFor(existing),

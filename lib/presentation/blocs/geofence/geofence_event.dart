@@ -15,6 +15,7 @@ class GeofenceLoad extends GeofenceEvent {
 
 class GeofenceCreate extends GeofenceEvent {
   final String deviceId;
+  final String carrier;
   final String name;
   final bool isActive;
   // final bool isSyncToDevice;
@@ -31,6 +32,7 @@ class GeofenceCreate extends GeofenceEvent {
 
   const GeofenceCreate({
     required this.deviceId,
+    required this.carrier,
     required this.name,
     required this.isActive,
     // required this.isSyncToDevice,
@@ -49,6 +51,7 @@ class GeofenceCreate extends GeofenceEvent {
   @override
   List<Object?> get props => [
     deviceId,
+    carrier,
     name,
     isActive,
     // isSyncToDevice,
@@ -67,6 +70,7 @@ class GeofenceCreate extends GeofenceEvent {
 
 class GeofenceEdit extends GeofenceEvent {
   final String deviceId;
+  final String carrier;
   final String id;
   final String name;
   final bool isActive;
@@ -85,6 +89,7 @@ class GeofenceEdit extends GeofenceEvent {
 
   const GeofenceEdit({
     required this.deviceId,
+    required this.carrier,
     required this.id,
     required this.name,
     required this.isActive,
@@ -105,6 +110,7 @@ class GeofenceEdit extends GeofenceEvent {
   @override
   List<Object?> get props => [
     deviceId,
+    carrier,
     id,
     name,
     isActive,

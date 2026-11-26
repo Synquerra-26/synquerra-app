@@ -23,6 +23,7 @@ import 'widgets/geofence_mode_dropdown_field.dart';
 
 class AddGeofencePage extends StatefulWidget {
   final String deviceId;
+  final String carrier;
   final LatLng initialCenter;
   final GeofenceEntity? existing;
   final ModeConditionEntity? existingCondition;
@@ -30,6 +31,7 @@ class AddGeofencePage extends StatefulWidget {
   const AddGeofencePage({
     super.key,
     required this.deviceId,
+    required this.carrier,
     required this.initialCenter,
     this.existing,
     this.existingCondition,
@@ -148,6 +150,7 @@ class _AddGeofencePageState extends State<AddGeofencePage> {
         GeofenceEdit(
           deviceId: widget.deviceId,
           id: widget.existing!.id,
+          carrier: widget.carrier,
           name: _nameController.text.trim(),
           isActive: _isActive,
           coordinates: _coordinates!,
@@ -167,6 +170,7 @@ class _AddGeofencePageState extends State<AddGeofencePage> {
       context.read<GeofenceBloc>().add(
         GeofenceCreate(
           deviceId: widget.deviceId,
+          carrier: widget.carrier,
           name: _nameController.text.trim(),
           isActive: _isActive,
           coordinates: _coordinates!,

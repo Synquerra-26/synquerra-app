@@ -9,6 +9,7 @@ abstract class GeofenceRepository {
 
   Future<Either<Failure, GeofenceEntity>> createGeofence({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -26,6 +27,7 @@ abstract class GeofenceRepository {
 
   Future<Either<Failure, GeofenceEntity>> editGeofence({
     required String deviceId,
+    required String carrier,
     required String id,
     required String name,
     required bool isActive,

@@ -9,6 +9,7 @@ class EditGeofenceUseCase {
 
   Future<Either<Failure, GeofenceEntity>> call({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -26,6 +27,7 @@ class EditGeofenceUseCase {
     String? address,
   }) => _repository.editGeofence(
     deviceId: deviceId,
+    carrier: carrier,
     name: name,
     isActive: isActive,
     // isSyncToDevice: isSyncToDevice,

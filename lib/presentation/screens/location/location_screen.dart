@@ -68,6 +68,12 @@ class _LocationScreenState extends State<LocationScreen> {
     _tileProvider = sl<TileProvider>();
     context.read<GeofenceBloc>().add(GeofenceLoad(widget.device.id));
     AppLogger.d('LocationScreen', 'initState → deviceId: ${widget.device.id}');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_hasOnlyNoFixPoints(context.read<AnalyticsBloc>().state)) {
+        AppSnackBar.error(context, 'Location can\'t be shown: GPS Error.');
+      }
+    });
   }
 
   LatLng get _defaultCenter => widget.device.hasLocation
@@ -81,6 +87,13 @@ class _LocationScreenState extends State<LocationScreen> {
     _userLocationBloc.close();
     super.dispose();
   }
+
+  /// True when packets exist but none has a usable lat/long.
+  bool _hasOnlyNoFixPoints(AnalyticsState s) =>
+      s is AnalyticsLoaded &&
+      !s.isQuerying &&
+      s.points.isNotEmpty &&
+      s.mappablePoints.isEmpty;
 
   void _onViewChanged(bool history) {
     final wasHistory = _showTimeline;
@@ -198,22 +211,33 @@ class _LocationScreenState extends State<LocationScreen> {
             ),
           ),
           // History query finished with nothing to draw.
+          // Query finished, but nothing can be drawn on the map.
           BlocListener<AnalyticsBloc, AnalyticsState>(
             listenWhen: (prev, curr) =>
                 curr is AnalyticsLoaded &&
                 !curr.isQuerying &&
+                curr.liveQueryError ==
+                    null && // live-query failures have their own listener
                 curr.mappablePoints.isEmpty &&
                 (prev is! AnalyticsLoaded ||
+                    prev.isQuerying != curr.isQuerying ||
                     prev.points != curr.points ||
                     prev.activeFilter != curr.activeFilter ||
                     prev.startDate != curr.startDate ||
                     prev.endDate != curr.endDate),
             listener: (context, state) {
-              if (!_showTimeline) return; // History mode only
-              AppSnackBar.info(
-                context,
-                'No data found in the selected timeframe.',
-              );
+              final loaded = state as AnalyticsLoaded;
+              if (loaded.points.isNotEmpty) {
+                AppSnackBar.error(
+                  context,
+                  'Location can\'t be shown: GPS Error.',
+                );
+              } else if (_showTimeline) {
+                AppSnackBar.info(
+                  context,
+                  'No data found in the selected timeframe.',
+                );
+              }
             },
           ),
           // Live query finished OK: start the cooldown.

@@ -9,6 +9,7 @@ class CreateGeofenceUseCase {
 
   Future<Either<Failure, GeofenceEntity>> call({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -24,6 +25,7 @@ class CreateGeofenceUseCase {
     String? address,
   }) => _repository.createGeofence(
     deviceId: deviceId,
+    carrier: carrier,
     name: name,
     isActive: isActive,
     // isSyncToDevice: isSyncToDevice,

@@ -69,7 +69,7 @@ Future<T?> showAppBottomSheet<T>(
   context: context,
   isDismissible: isDismissible,
   enableDrag: enableDrag,
-  showDragHandle: false, // we draw our own, so it's always visible
+  showDragHandle: false,
   isScrollControlled: true,
   useSafeArea: true,
   builder: (sheetContext) => Column(

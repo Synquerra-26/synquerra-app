@@ -115,6 +115,7 @@ class _DeviceShellScreenState extends State<DeviceShellScreen> {
                   ],
                   child: GeofenceListPage(
                     deviceId: widget.device.id,
+                    carrier: widget.device.displayRealUserId,
                     initialCenter: _defaultCenter,
                   ),
                 )
