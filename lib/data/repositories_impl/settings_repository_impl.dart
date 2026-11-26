@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import '../../domain/entities/settings/reset_device_entity.dart';
 import '../../domain/entities/settings/send_query_command_entity.dart';
 import '../../domain/entities/settings/settings_entity.dart';
 import '../../domain/failures/failure.dart';
@@ -33,11 +34,20 @@ class SettingsRepositoryImpl implements SettingsRepository {
     ),
     toEntity: (m) => m.toEntity(),
   );
+
   @override
   Future<Either<Failure, SendQueryCommandEntity>> sendQueryCommand({
     required String deviceId,
   }) => safeCall(
     call: () => _remote.sendQueryCommand(deviceId: deviceId),
+    toEntity: (m) => m.toEntity(),
+  );
+
+  @override
+  Future<Either<Failure, ResetDeviceEntity>> resetDevice({
+    required String deviceId,
+  }) => safeCall(
+    call: () => _remote.resetDevice(deviceId: deviceId),
     toEntity: (m) => m.toEntity(),
   );
 }

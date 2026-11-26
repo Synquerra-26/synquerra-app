@@ -22,6 +22,7 @@ class ManageLoaded extends ManageState {
   final String? modeSwitchError;
   final bool isUpdatingSettings;
   final String? settingsUpdateError;
+  final bool isResetting;
 
   const ManageLoaded({
     required this.settings,
@@ -31,6 +32,7 @@ class ManageLoaded extends ManageState {
     this.modeSwitchError,
     this.isUpdatingSettings = false,
     this.settingsUpdateError,
+    this.isResetting = false,
   });
 
   ManageLoaded copyWith({
@@ -41,6 +43,7 @@ class ManageLoaded extends ManageState {
     String? modeSwitchError,
     bool? isUpdatingSettings,
     String? settingsUpdateError,
+    bool? isResetting,
   }) {
     return ManageLoaded(
       settings: settings ?? this.settings,
@@ -50,6 +53,7 @@ class ManageLoaded extends ManageState {
       modeSwitchError: modeSwitchError,
       isUpdatingSettings: isUpdatingSettings ?? this.isUpdatingSettings,
       settingsUpdateError: settingsUpdateError,
+      isResetting: isResetting ?? this.isResetting,
     );
   }
 
@@ -62,6 +66,7 @@ class ManageLoaded extends ManageState {
     modeSwitchError,
     isUpdatingSettings,
     settingsUpdateError,
+    isResetting,
   ];
 }
 

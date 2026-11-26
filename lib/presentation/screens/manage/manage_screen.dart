@@ -90,6 +90,9 @@ class _ManageFeedbackListenerState extends State<_ManageFeedbackListener> {
         isError: false,
       );
     }
+    if (p.isResetting && !s.isResetting) {
+      return (text: 'Device reset successful', isError: false);
+    }
     if (p.isSwitchingMode && !s.isSwitchingMode) {
       final name = s.modes
           .where((m) => m.id == s.activeModeId)

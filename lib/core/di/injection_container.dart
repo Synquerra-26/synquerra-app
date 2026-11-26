@@ -62,6 +62,7 @@ import '../../domain/usecases/schedule/toggle_schedule_status_usecase.dart';
 import '../../domain/usecases/schedule/update_schedule_override_usecase.dart';
 import '../../domain/usecases/schedule/update_schedule_usecase.dart';
 import '../../domain/usecases/settings/get_settings_usecase.dart';
+import '../../domain/usecases/settings/reset_device_usecase.dart';
 import '../../domain/usecases/settings/update_phone_numbers_usecase.dart';
 import '../../domain/usecases/signup/delete_person_usecase.dart';
 import '../../domain/usecases/signup/signup_usecase.dart';
@@ -336,6 +337,7 @@ Future<void> initDependencies() async {
   sl.registerFactory<ModeBloc>(
     () => ModeBloc(getModesUseCase: sl(), switchModeUseCase: sl()),
   );
+  sl.registerLazySingleton(() => ResetDeviceUseCase(sl()));
   // ── Manage Feature ──────────────────────────────────────
   sl.registerFactory<ManageBloc>(
     () => ManageBloc(
@@ -344,6 +346,7 @@ Future<void> initDependencies() async {
       getSettingsUseCase: sl(),
       toggleAutoModeSwitchUseCase: sl(),
       updatePhoneNumbersUseCase: sl(),
+      resetDeviceUseCase: sl(),
     ),
   );
 

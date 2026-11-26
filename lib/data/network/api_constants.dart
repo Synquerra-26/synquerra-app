@@ -86,6 +86,7 @@ class ApiConstants {
   static const String updatephone = '/api/v1/device-settings/update-phones';
   static const String sendQueryCommand =
       '/api/v1/device-settings/send-query-command';
+  static const String resetDevice = '/api/v1/device-settings/reset-device';
 
   // ── Mode Conditions ───────────
   static const String geofenceMode = '/api/v1/modes/query';

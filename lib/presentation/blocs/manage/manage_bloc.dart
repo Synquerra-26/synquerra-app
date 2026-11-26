@@ -9,6 +9,7 @@ import '../../../domain/usecases/modes/get_modes_usecase.dart';
 import '../../../domain/usecases/modes/switch_mode_usecase.dart';
 import '../../../domain/usecases/modes/toggle_auto_mode_switch_usecase.dart';
 import '../../../domain/usecases/settings/get_settings_usecase.dart';
+import '../../../domain/usecases/settings/reset_device_usecase.dart';
 import '../../../domain/usecases/settings/update_phone_numbers_usecase.dart';
 import '../base/base_state.dart';
 
@@ -21,6 +22,7 @@ class ManageBloc extends Bloc<ManageEvent, ManageState> {
   final GetSettingsUseCase _getSettingsUseCase;
   final ToggleAutoModeSwitchUseCase _toggleAutoModeSwitchUseCase;
   final UpdatePhoneNumbersUseCase _updatePhoneNumbersUseCase;
+  final ResetDeviceUseCase _resetDeviceUseCase;
 
   ManageBloc({
     required GetModesUseCase getModesUseCase,
@@ -28,16 +30,19 @@ class ManageBloc extends Bloc<ManageEvent, ManageState> {
     required GetSettingsUseCase getSettingsUseCase,
     required ToggleAutoModeSwitchUseCase toggleAutoModeSwitchUseCase,
     required UpdatePhoneNumbersUseCase updatePhoneNumbersUseCase,
+    required ResetDeviceUseCase resetDeviceUseCase,
   }) : _getModesUseCase = getModesUseCase,
        _switchModeUseCase = switchModeUseCase,
        _getSettingsUseCase = getSettingsUseCase,
        _toggleAutoModeSwitchUseCase = toggleAutoModeSwitchUseCase,
        _updatePhoneNumbersUseCase = updatePhoneNumbersUseCase,
+       _resetDeviceUseCase = resetDeviceUseCase,
        super(ManageInitial()) {
     on<ManageLoadRequested>(_onLoad);
     on<ManageModeSwitchRequested>(_onModeSwitch);
     on<ManageAutoModeToggleRequested>(_onAutoModeToggle);
     on<ManagePhoneNumbersUpdateRequested>(_onUpdatePhoneNumbers);
+    on<ManageDeviceResetRequested>(_onDeviceReset);
   }
 
   // ── Load Feature Data (Modes + Settings) Concurrently ───────
@@ -223,5 +228,32 @@ class ManageBloc extends Bloc<ManageEvent, ManageState> {
   String _clean(String? input) {
     final v = input?.trim() ?? '';
     return (v == 'No Primary Number' || v == 'No Secondary Number') ? '' : v;
+  }
+
+  Future<void> _onDeviceReset(
+    ManageDeviceResetRequested event,
+    Emitter<ManageState> emit,
+  ) async {
+    if (state is! ManageLoaded) return;
+    final current = state as ManageLoaded;
+    if (current.isResetting) return;
+
+    emit(current.copyWith(isResetting: true));
+
+    final result = await _resetDeviceUseCase(deviceId: event.deviceId);
+
+    if (emit.isDone || isClosed) return;
+    final latest = state;
+    if (latest is! ManageLoaded) return;
+
+    result.fold(
+      (failure) => emit(
+        latest.copyWith(
+          isResetting: false,
+          settingsUpdateError: failure.userMessage,
+        ),
+      ),
+      (_) => emit(latest.copyWith(isResetting: false)),
+    );
   }
 }
