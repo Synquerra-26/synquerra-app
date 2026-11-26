@@ -80,6 +80,42 @@ class ScheduleQuery {
       }
     }
   ''';
+
+  static const String getScheduleById = r'''
+  query GetScheduleById($scheduleId: String!) {
+    schedules(scheduleId: $scheduleId) {
+      id
+      title
+      description
+      targetUser { userId name email phone role }
+      device { deviceId imei name model }
+      geofence {
+        geofenceId
+        name
+        type
+        coordinates { lat lng }
+      }
+      startTime
+      endTime
+      timezone
+      recurrenceType
+      daysOfWeek
+      customDates
+      startDate
+      endDate
+      crossesMidnight
+      allowOutside
+      priority
+      isActive
+      graceConfig {
+        entryGraceMinutes
+        exitGraceMinutes
+      }
+      createdAt
+      updatedAt
+    }
+  }
+''';
 }
 
 /// Allowed values for schedule priority levels.

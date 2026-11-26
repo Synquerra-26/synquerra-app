@@ -182,4 +182,16 @@ class DateTimeFormatter {
     final ist = utc.add(istOffset);
     return DateFormat('h:mm a').format(ist);
   }
+
+  /// "04:30" or "04:30:00" (UTC) -> TimeOfDay in IST (10:00).
+  static TimeOfDay utcTimeStringToIstTimeOfDay(String? value) {
+    if (value == null || value.isEmpty) {
+      return const TimeOfDay(hour: 0, minute: 0);
+    }
+    final parts = value.split('.').first.split(':');
+    final hour = int.tryParse(parts[0]) ?? 0;
+    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    final total = (hour * 60 + minute + istOffset.inMinutes) % (24 * 60);
+    return TimeOfDay(hour: total ~/ 60, minute: total % 60);
+  }
 }

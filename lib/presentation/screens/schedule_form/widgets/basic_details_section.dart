@@ -26,6 +26,9 @@ class BasicDetailsSection extends StatelessWidget {
   final bool geofenceLoading;
   final String? geofenceError;
   final String? selectedGeofenceId;
+  final String? originalGeofenceId;
+  final String? originalGeofenceName;
+
   final ValueChanged<String?> onGeofenceChanged;
 
   final String selectedPriority;
@@ -43,6 +46,8 @@ class BasicDetailsSection extends StatelessWidget {
     required this.geofenceLoading,
     required this.geofenceError,
     required this.selectedGeofenceId,
+    this.originalGeofenceId,
+    this.originalGeofenceName,
     required this.onGeofenceChanged,
     required this.selectedPriority,
     required this.onPriorityChanged,
@@ -55,17 +60,34 @@ class BasicDetailsSection extends StatelessWidget {
         ? Duration.zero
         : AppMotion.base;
 
+    final hasOriginal = (originalGeofenceId ?? '').isNotEmpty;
+
+    final geofenceIds = [for (final z in geofences) z.id];
+    if (hasOriginal && !geofenceIds.contains(originalGeofenceId)) {
+      geofenceIds.insert(0, originalGeofenceId!);
+    }
+
+    String geofenceLabel(String id) {
+      for (final z in geofences) {
+        if (z.id == id) return z.geofenceName;
+      }
+      if (id == originalGeofenceId && (originalGeofenceName ?? '').isNotEmpty) {
+        return originalGeofenceName!;
+      }
+      return id;
+    }
+
     final geofenceReady =
         !geofenceLoading &&
         selectedDeviceId != null &&
         geofenceError == null &&
-        geofences.isNotEmpty;
+        (geofences.isNotEmpty || hasOriginal);
 
     Widget geofenceDropdown() => AppDropdownField<String>(
       label: 'Safe Zone',
       value: selectedGeofenceId,
-      items: [for (final z in geofences) z.id],
-      itemLabel: (id) => geofences.firstWhere((z) => z.id == id).geofenceName,
+      items: geofenceIds,
+      itemLabel: geofenceLabel,
       onChanged: onGeofenceChanged,
       validator: (v) => v == null ? 'Please select a geofence zone' : null,
     );

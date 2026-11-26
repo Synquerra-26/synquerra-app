@@ -69,7 +69,8 @@ class ScheduleModel {
       deviceId: (device['device_id'] ?? device['deviceId'] ?? '') as String,
       geofenceId:
           (geofence['geofence_id'] ?? geofence['geofenceId'] ?? '') as String,
-      geofenceName: geofence['name'] as String,
+      geofenceName:
+          (geofence['geofence_name'] ?? geofence['name'] ?? '') as String,
       title: (json['title'] ?? '') as String,
       description: json['description'] as String?,
       startTime: (json['start_time'] ?? json['startTime'] ?? '') as String,

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/entities/schedule/schedule_entity.dart';
@@ -38,6 +39,7 @@ class ScheduleFormBloc extends Bloc<ScheduleFormEvent, ScheduleFormState> {
     ScheduleFormEditRequested event,
     Emitter<ScheduleFormState> emit,
   ) async {
+    debugPrint('[BLOC] EditRequested id=${event.scheduleId}');
     emit(
       state.copyWith(
         mode: ScheduleFormMode.edit,
@@ -50,6 +52,7 @@ class ScheduleFormBloc extends Bloc<ScheduleFormEvent, ScheduleFormState> {
 
     await result.fold(
       (failure) async {
+        debugPrint('[BLOC] fetch FAILED: ${failure.userMessage}');
         emit(
           state.copyWith(
             loadStatus: ScheduleFormLoadStatus.error,
@@ -58,11 +61,15 @@ class ScheduleFormBloc extends Bloc<ScheduleFormEvent, ScheduleFormState> {
         );
       },
       (schedule) async {
+        debugPrint(
+          '[BLOC] fetch OK id=${schedule.id} title="${schedule.title}"',
+        );
         emit(
           state.copyWith(
             loadStatus: ScheduleFormLoadStatus.loaded,
             schedule: schedule,
             selectedDeviceId: schedule.deviceId,
+            geofenceStatus: ScheduleFormGeofenceStatus.loading,
           ),
         );
         await _loadGeofences(schedule.deviceId, emit);
