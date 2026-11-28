@@ -239,15 +239,15 @@ class _LoadedBody extends StatelessWidget {
         onTap: onAttentionTap ?? () {},
       ),
       HeroSection(device: device, latest: latest),
-      InfoCard(
-        icon: Icons.location_on_rounded,
-        iconBg: AppColors.primary(context),
-        iconColor: AppColors.onPrimary(context),
-        title: latest?.userAddress ?? 'Address Unavailable',
-        subtitle: latest?.deviceTimestamp != null
-            ? 'Updated ${DateTimeFormatter.formatRelativeTime(latest!.deviceTimestamp)}'
-            : 'Awaiting first fix',
-      ),
+      // InfoCard(
+      //   icon: Icons.location_on_rounded,
+      //   iconBg: AppColors.primary(context),
+      //   iconColor: AppColors.onPrimary(context),
+      //   title: latest?.userAddress ?? 'Address Unavailable',
+      //   subtitle: latest?.deviceTimestamp != null
+      //       ? 'Updated ${DateTimeFormatter.formatRelativeTime(latest!.deviceTimestamp)}'
+      //       : 'Awaiting latest location...',
+      // ),
       TodayStatusCard(
         looksNormal: scheduleStatus.looksNormal,
         logs: scheduleStatus.logs,

@@ -7,6 +7,7 @@ abstract class ScheduleExecutionRepository {
   Future<Either<Failure, List<ScheduleExecutionEntity>>> getScheduleExecutions({
     required String deviceId,
     required DateTime startDate,
+    required DateTime endDate,
     String? userId,
   });
 }

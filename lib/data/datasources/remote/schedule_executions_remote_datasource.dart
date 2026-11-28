@@ -14,15 +14,19 @@ class ScheduleExecutionsRemoteDataSource {
 
   Future<List<ScheduleExecutionModel>> getScheduleExecutions({
     required String deviceId,
-    String? userId,
+    required userId,
     required DateTime startDate,
+    required DateTime endDate,
   }) async {
     final formattedStartDate = startDate.toIso8601String();
+    final formattedEndDate = endDate.toIso8601String();
+
     debugPrint(
       '[ScheduleExecutionsRemoteDataSource] getScheduleExecutions() '
       '→ deviceId: $deviceId'
-      '${userId != null ? ', userId: $userId' : ''}'
-      ' startDate: $startDate',
+      '$userId: $userId'
+      ' startDate: $startDate'
+      ' endDate: $endDate',
     );
 
     final response = await _dioClient.dio.post(
@@ -31,6 +35,7 @@ class ScheduleExecutionsRemoteDataSource {
         'query': AnalyticsQueries.scheduleExecutionsByDeviceId(
           deviceId: deviceId,
           startDate: formattedStartDate,
+          endDate: formattedEndDate,
           userId: userId,
         ),
       },

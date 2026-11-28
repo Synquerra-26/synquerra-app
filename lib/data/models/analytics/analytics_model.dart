@@ -95,9 +95,9 @@ class GeofenceData {
   const GeofenceData({this.geofenceName, this.geofenceNumber, this.geofenceId});
 
   factory GeofenceData.fromJson(Map<String, dynamic> json) => GeofenceData(
-    geofenceName: json['geofence_name'] as String?,
-    geofenceNumber: json['geofence_number'] as String?,
-    geofenceId: json['geofence_id'] as String?,
+    geofenceName: json['geofenceName'] as String?,
+    geofenceNumber: json['geofenceNumber'] as String?,
+    geofenceId: json['geofenceId'] as String?,
   );
 }
 

@@ -10,13 +10,13 @@ part 'settings_state.dart';
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final GetSettingsUseCase _getSettingsUseCase;
-  final UpdatePhoneNumbersUseCase _updatePhoneNumbersUseCase;
+  // final UpdatePhoneNumbersUseCase _updatePhoneNumbersUseCase;
 
   SettingsBloc({
     required GetSettingsUseCase getSettingsUseCase,
     required UpdatePhoneNumbersUseCase updatePhoneNumbersUseCase,
   }) : _getSettingsUseCase = getSettingsUseCase,
-       _updatePhoneNumbersUseCase = updatePhoneNumbersUseCase,
+       //  _updatePhoneNumbersUseCase = updatePhoneNumbersUseCase,
        super(SettingsInitial()) {
     on<SettingsLoadRequested>(_onLoadRequested);
     // on<SettingsUpdatePhoneNumbersRequested>(_onUpdatePhoneNumbers);

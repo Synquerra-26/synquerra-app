@@ -38,7 +38,7 @@ class TodayStatusCard extends StatelessWidget {
         background: looksNormal ? AppColors.success : AppColors.warning,
         foreground: looksNormal ? AppColors.onSuccess : AppColors.onWarning,
       ),
-      title: looksNormal ? 'Today looks normal' : 'Today has changes',
+      title: looksNormal ? 'Today looks normal' : 'Today needs attention',
       child: logs.isEmpty
           ? const ExpandableCardEmpty('Nothing logged yet today.')
           : Column(children: [for (final log in logs) _LogRow(log: log)]),

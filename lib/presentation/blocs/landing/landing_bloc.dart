@@ -41,13 +41,14 @@ class LandingBloc extends Bloc<LandingEvent, LandingState> {
 
     final now = DateTime.now().toUtc();
     final startDate = DateTime.utc(now.year, now.month, now.day);
-    // Run both requests in parallel.
     final (alertsResult, schedulesResult) = await (
       _getAlertsUseCase(GetAlertsParams(personId, hours: 24)),
       _getScheduleExecutionsUseCase(
         ScheduleExecutionsParams(
           deviceId: event.device.id,
+          userId: event.device.displayRealUserId,
           startDate: startDate,
+          endDate: now,
         ),
       ),
     ).wait;

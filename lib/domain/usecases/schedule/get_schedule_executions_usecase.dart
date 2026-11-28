@@ -8,12 +8,14 @@ import '../base_usecase.dart';
 class ScheduleExecutionsParams {
   final String deviceId;
   final DateTime startDate;
-  final String? userId;
+  final DateTime endDate;
+  final String userId;
 
   const ScheduleExecutionsParams({
     required this.deviceId,
     required this.startDate,
-    this.userId,
+    required this.endDate,
+    required this.userId,
   });
 }
 
@@ -31,6 +33,7 @@ class GetScheduleExecutionsUseCase
     return _repository.getScheduleExecutions(
       deviceId: params.deviceId,
       startDate: params.startDate,
+      endDate: params.endDate,
       userId: params.userId,
     );
   }

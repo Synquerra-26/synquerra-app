@@ -37,9 +37,9 @@ class AnalyticsQueries {
           deviceTimestamp
           type
           geofence {
-            geofence_name
-            geofence_number
-            geofence_id
+            geofenceName
+            geofenceNumber
+            geofenceId
           }
           address {
             address
@@ -58,13 +58,15 @@ class AnalyticsQueries {
   static String scheduleExecutionsByDeviceId({
     required String deviceId,
     required String startDate,
+    required String endDate,
+
     String? userId,
   }) {
     final userIdArg = userId != null ? '"$userId"' : 'null';
 
     return '''
       query AnalyticsDataByDeviceId {
-        scheduleExecutions(userId: $userIdArg, deviceId: "$deviceId", startDate: "$startDate") {
+        scheduleExecutions(userId: $userIdArg, deviceId: "$deviceId", startDate: "$startDate", endDate: "$endDate") {
           status
           firstEntryTime
           lastExitTime

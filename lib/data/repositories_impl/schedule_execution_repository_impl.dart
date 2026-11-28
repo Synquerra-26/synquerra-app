@@ -17,12 +17,14 @@ class ScheduleExecutionRepositoryImpl implements ScheduleExecutionRepository {
   Future<Either<Failure, List<ScheduleExecutionEntity>>> getScheduleExecutions({
     required String deviceId,
     required DateTime startDate,
+    required DateTime endDate,
     String? userId,
   }) {
     return safeListCall(
       call: () => _remote.getScheduleExecutions(
         deviceId: deviceId,
         startDate: startDate,
+        endDate: endDate,
         userId: userId,
       ),
       toEntity: (m) => m.toEntity(),
