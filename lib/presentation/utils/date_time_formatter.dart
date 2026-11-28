@@ -194,4 +194,8 @@ class DateTimeFormatter {
     final total = (hour * 60 + minute + istOffset.inMinutes) % (24 * 60);
     return TimeOfDay(hour: total ~/ 60, minute: total % 60);
   }
+
+  /// DateTime -> "10:30 AM", or '--:--' when null.
+  static String formatTimeAmPm(DateTime? dt) =>
+      dt == null ? '--:--' : DateFormat('h:mm a').format(dt);
 }

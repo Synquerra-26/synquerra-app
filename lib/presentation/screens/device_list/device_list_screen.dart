@@ -44,8 +44,8 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
   }
 
   static const List<MapEntry<String, String>> _relationshipOrder = [
-    MapEntry('both', 'Assigned to'),
-    MapEntry('owned', 'Owned by Me'),
+    MapEntry('both', 'My Devices'),
+    MapEntry('owned', 'Lent to'),
     MapEntry('assigned', 'Assigned to Me'),
   ];
 
@@ -105,7 +105,7 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Devices'),
+        title: const Text('All Devices'),
         automaticallyImplyLeading: false,
         centerTitle: false,
         actions: [

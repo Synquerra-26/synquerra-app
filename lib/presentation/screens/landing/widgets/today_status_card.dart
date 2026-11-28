@@ -10,11 +10,13 @@ class StatusLogEntry {
   final String label;
   final String value;
   final bool isHighlightValue;
+  final Color color;
 
   const StatusLogEntry({
     required this.label,
     required this.value,
     this.isHighlightValue = false,
+    this.color = AppColors.success,
   });
 }
 
@@ -53,7 +55,7 @@ class _LogRow extends StatelessWidget {
     onTap: () {}, // TODO(logic): wire destination
     child: Row(
       children: [
-        const Icon(Icons.circle, size: AppSize.dot, color: AppColors.success),
+        Icon(Icons.circle, size: AppSize.dot, color: log.color),
         const SizedBox(width: AppSpacing.smd),
         Expanded(
           child: Text(log.label, style: AppTextStyles.bodyWithColor(context)),
@@ -62,7 +64,7 @@ class _LogRow extends StatelessWidget {
             ? InfoPill(
                 label: log.value,
                 background: AppColors.successContainer,
-                foreground: AppColors.success,
+                foreground: log.color,
               )
             : Text(
                 log.value,

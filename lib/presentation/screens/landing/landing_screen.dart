@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/entities/alerts/alert_entity.dart';
 import '../../../domain/entities/analytics/analytics_entity.dart';
 import '../../../domain/entities/device/device_entity.dart';
+import '../../../domain/entities/schedule/schedule_execution_entity.dart';
 import '../../../domain/utils/alert_device_matcher.dart';
+import '../../../domain/utils/schedule_timing_calculator.dart';
 import '../../blocs/analytics/analytics_bloc.dart';
 import '../../blocs/device_list/device_list_bloc.dart';
 import '../../blocs/landing/landing_bloc.dart';
@@ -161,6 +163,66 @@ class _LoadedBody extends StatelessWidget {
         .toList();
   }
 
+  ({bool looksNormal, List<StatusLogEntry> logs}) _buildScheduleStatus(
+    List<ScheduleExecutionEntity> executions,
+  ) {
+    final logs = <StatusLogEntry>[];
+    var normal = true;
+
+    for (final e in executions) {
+      // Skip timed executions from other days. MISSED ones have no timestamps.
+      final anchor = e.firstEntryTime ?? e.lastExitTime;
+      if (anchor != null && !DateTimeFormatter.isToday(anchor)) continue;
+
+      final title = e.schedule?.title ?? 'Schedule';
+      final status = e.status.toUpperCase();
+
+      if (status == 'MISSED') {
+        normal = false;
+        logs.add(
+          StatusLogEntry(
+            label: '$title: Missed',
+            value: DateTimeFormatter.formatUtcTimeStringAsIst(
+              e.schedule?.startTime,
+            ),
+            color: scheduleStatusColor(status),
+          ),
+        );
+        continue;
+      }
+
+      final timing = ScheduleTimingCalculator.evaluate(e);
+
+      final arrival = timing.arrival;
+      if (arrival != null) {
+        if (arrival.kind == TimingKind.late) normal = false;
+        logs.add(
+          StatusLogEntry(
+            label: '$title: ${timing.arrivalLabel}',
+            value: DateTimeFormatter.formatTimeAmPm(e.firstEntryTime),
+            color: arrivalColor(arrival.kind),
+          ),
+        );
+      }
+
+      final departure = timing.departure;
+      if (departure != null) {
+        if (departure.kind == TimingKind.early) normal = false;
+        logs.add(
+          StatusLogEntry(
+            label: '$title: ${timing.departureLabel}',
+            value: DateTimeFormatter.formatTimeAmPm(e.lastExitTime),
+            color: departureColor(departure.kind),
+          ),
+        );
+      }
+
+      if (status == 'OUTSIDE') normal = false;
+    }
+
+    return (looksNormal: normal, logs: logs);
+  }
+
   @override
   Widget build(BuildContext context) {
     final deviceListState = context.watch<DeviceListBloc>().state;
@@ -168,14 +230,7 @@ class _LoadedBody extends StatelessWidget {
         ? deviceListState.devices
         : <DeviceEntity>[];
 
-    // TODO(logic): replace mock data with bloc state.
-    const statusLogs = [
-      StatusLogEntry(label: 'Left home', value: '7:58 AM'),
-      StatusLogEntry(label: 'Arrived school', value: '8:42 AM'),
-    ];
-    // const defaultSchedule = <ScheduleEntry>[
-    //   ScheduleEntry(id: 'evening', time: '18:00', label: 'Evening routine'),
-    // ];
+    final scheduleStatus = _buildScheduleStatus(state.scheduleExecutions);
 
     final items = <Widget>[
       AttentionBanner(
@@ -193,7 +248,10 @@ class _LoadedBody extends StatelessWidget {
             ? 'Updated ${DateTimeFormatter.formatRelativeTime(latest!.deviceTimestamp)}'
             : 'Awaiting first fix',
       ),
-      const TodayStatusCard(looksNormal: true, logs: statusLogs),
+      TodayStatusCard(
+        looksNormal: scheduleStatus.looksNormal,
+        logs: scheduleStatus.logs,
+      ),
       TodayScheduleCard(device: device),
       ActivityFeedCard(activities: _buildActivityFeed(device, state.alerts)),
     ];
@@ -215,8 +273,8 @@ class _LoadedBody extends StatelessWidget {
           ),
         ),
         BottomMetricsBar(
-          battery: latest!.battery ?? 0,
-          temperature: latest!.temperature ?? 'NA',
+          battery: latest?.battery ?? 0,
+          temperature: latest?.temperature ?? 'NA',
         ),
       ],
     );

@@ -1,5 +1,7 @@
 // lib/presentation/utils/unit_formatter.dart
 
+import '../../domain/utils/schedule_timing_calculator.dart';
+
 class UnitFormatter {
   UnitFormatter._();
 
@@ -55,5 +57,28 @@ class UnitFormatter {
     if (set.length == 2 && set.containsAll(const [0, 6])) return 'Weekends';
     final sorted = set.toList()..sort();
     return sorted.map((d) => _dayNames[d]).join(', ');
+  }
+
+  /// 5h 19m -> "5h 19m", 2h -> "2h", 47m -> "47m".
+  static String formatDurationHm(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60);
+    if (h == 0) return '${m}m';
+    return m == 0 ? '${h}h' : '${h}h ${m}m';
+  }
+
+  /// "Arrived early by 5m", "Arrived on time", or null when there is no data.
+  static String? arrivalLabel(TimingResult? r) => _timingLabel(r, 'Arrived');
+
+  /// "Left late by 12m", "Left on time", or null when there is no data.
+  static String? departureLabel(TimingResult? r) => _timingLabel(r, 'Left');
+
+  static String? _timingLabel(TimingResult? r, String verb) {
+    if (r == null) return null;
+    return switch (r.kind) {
+      TimingKind.onTime => '$verb on time',
+      TimingKind.early => '$verb early by ${formatDurationHm(r.difference)}',
+      TimingKind.late => '$verb late by ${formatDurationHm(r.difference)}',
+    };
   }
 }

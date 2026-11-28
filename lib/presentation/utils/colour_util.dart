@@ -1,6 +1,7 @@
 // lib/presentation/utils/colour_util.dart
 import 'package:flutter/material.dart';
 import '../../domain/entities/alerts/alert_entity.dart';
+import '../../domain/utils/schedule_timing_calculator.dart';
 import '../themes/colors.dart';
 
 // ======================================================= thresholds
@@ -103,3 +104,22 @@ Color onGeofenceColor(Color background) =>
     ThemeData.estimateBrightnessForColor(background) == Brightness.dark
     ? AppColors.onColorLight
     : AppColors.onColorDark;
+
+/// Early or on time = good, late = warning.
+Color arrivalColor(TimingKind kind) => switch (kind) {
+  TimingKind.early || TimingKind.onTime => AppColors.success,
+  TimingKind.late => AppColors.warning,
+};
+
+/// Leaving early = warning, on time or late = fine.
+Color departureColor(TimingKind kind) => switch (kind) {
+  TimingKind.late || TimingKind.onTime => AppColors.success,
+  TimingKind.early => AppColors.warning,
+};
+
+Color scheduleStatusColor(String status) => switch (status.toUpperCase()) {
+  'COMPLETED' => AppColors.success,
+  'PARTIAL' => AppColors.warning,
+  'MISSED' || 'OUTSIDE' => AppColors.danger,
+  _ => AppColors.offline,
+};

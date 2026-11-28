@@ -17,11 +17,16 @@ class LandingLoading extends LandingState with LoadingState {
 class LandingLoaded extends LandingState {
   final AnalyticsEntity? latest;
   final List<AlertEntity> alerts;
+  final List<ScheduleExecutionEntity> scheduleExecutions;
 
-  const LandingLoaded({this.latest, required this.alerts});
+  const LandingLoaded({
+    this.latest,
+    required this.alerts,
+    this.scheduleExecutions = const [],
+  });
 
   @override
-  List<Object?> get props => [latest, alerts];
+  List<Object?> get props => [latest, alerts, scheduleExecutions];
 }
 
 class LandingError extends LandingState with ErrorState {

@@ -51,4 +51,30 @@ class AnalyticsQueries {
       }
     ''';
   }
+
+  /// Builds the `scheduleExecutions` query for a device.
+  ///
+  /// [userId] is optional; when null it is sent as `null` to the server.
+  static String scheduleExecutionsByDeviceId({
+    required String deviceId,
+    required String startDate,
+    String? userId,
+  }) {
+    final userIdArg = userId != null ? '"$userId"' : 'null';
+
+    return '''
+      query AnalyticsDataByDeviceId {
+        scheduleExecutions(userId: $userIdArg, deviceId: "$deviceId", startDate: "$startDate") {
+          status
+          firstEntryTime
+          lastExitTime
+          schedule {
+            title
+            startTime
+            endTime
+          }
+        }
+      }
+    ''';
+  }
 }
