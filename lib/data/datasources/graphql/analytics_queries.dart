@@ -34,6 +34,7 @@ class AnalyticsQueries {
           battery
           signal
           temperature 
+          gnssQuality
           deviceTimestamp
           type
           geofence {

@@ -11,12 +11,14 @@ class BottomMetricsBar extends StatelessWidget {
   final int battery;
   final String networkStatus;
   final String temperature;
+  final String gnssQuality;
 
   const BottomMetricsBar({
     super.key,
     required this.battery,
     this.networkStatus = 'Fair',
     required this.temperature,
+    required this.gnssQuality,
   });
 
   // TODO(logic): make DeviceEntity.temperature a num? and drop this parsing.
@@ -49,11 +51,11 @@ class BottomMetricsBar extends StatelessWidget {
             color: AppColors.warning,
           ),
           // TODO(logic): static for now.
-          const _MetricCell(
+          _MetricCell(
             title: 'GPS',
             icon: Icons.wifi,
-            value: 'Poor',
-            color: AppColors.warning,
+            value: gnssQuality,
+            color: accuracyColor(gnssQuality),
           ),
           _MetricCell(
             title: 'BATTERY',

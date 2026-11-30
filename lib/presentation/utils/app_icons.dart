@@ -33,10 +33,10 @@ class AppIcons {
     return Icons.tune_rounded; // fallback for unrecognized modes
   }
 
-  /// Pair with [batteryColor].
+  /// Pair with [batteryColor]. Drops bars as charge decreases.
   static IconData battery(int? level) {
     if (level == null) return Icons.battery_unknown_rounded;
-    if (level <= kBatteryCritical) return Icons.battery_alert_rounded;
+    if (level <= kBatteryCritical) return Icons.battery_1_bar_rounded;
     if (level <= kBatteryLow) return Icons.battery_3_bar_rounded;
     if (level <= kBatteryHigh) return Icons.battery_5_bar_rounded;
     return Icons.battery_full_rounded;
@@ -65,6 +65,22 @@ class AppIcons {
         return Icons.info_rounded;
       case AlertSeverity.info:
         return Icons.info_outline_rounded;
+    }
+  }
+
+  /// Pair with [accuracyColor].
+  static IconData gps(String? quality) {
+    switch (quality?.trim().toUpperCase()) {
+      case 'EXCELLENT':
+      case 'VERY GOOD':
+      case 'GOOD':
+        return Icons.gps_fixed_rounded;
+      case 'AVERAGE':
+        return Icons.gps_not_fixed_rounded;
+      case 'ROUGH':
+        return Icons.location_disabled_rounded;
+      default:
+        return Icons.gps_off_rounded;
     }
   }
 

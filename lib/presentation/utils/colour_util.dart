@@ -123,3 +123,18 @@ Color scheduleStatusColor(String status) => switch (status.toUpperCase()) {
   'MISSED' || 'OUTSIDE' => AppColors.danger,
   _ => AppColors.offline,
 };
+
+Color accuracyColor(String? accuracy) {
+  switch (accuracy?.trim().toUpperCase()) {
+    case 'EXCELLENT':
+    case 'VERY GOOD':
+    case 'GOOD':
+      return AppColors.success;
+    case 'AVERAGE':
+      return AppColors.warning;
+    case 'ROUGH':
+      return AppColors.danger;
+    default:
+      return AppColors.offline;
+  }
+}

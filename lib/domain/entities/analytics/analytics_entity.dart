@@ -11,6 +11,7 @@ class AnalyticsEntity extends Equatable {
   final int? battery;
   final int? signal;
   final String? temperature;
+  final String? gnssQuality;
   final String? phone1;
   final String? phone2;
   final String? alert;
@@ -31,6 +32,7 @@ class AnalyticsEntity extends Equatable {
     this.battery,
     this.signal,
     this.temperature,
+    this.gnssQuality,
     this.phone1,
     this.phone2,
     this.alert,
@@ -74,6 +76,7 @@ class AnalyticsEntity extends Equatable {
     battery,
     signal,
     temperature,
+    gnssQuality,
     phone1,
     phone2,
     alert,

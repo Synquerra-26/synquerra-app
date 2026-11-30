@@ -158,7 +158,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Safe Zone'),
         content: Text(
-          'Are you sure you want to delete "${geofence.geofenceName}"?',
+          'Are you sure you want to delete "${geofence.geofenceName}"? /n Note: All related schedules will be deleted',
         ),
         actions: [
           TextButton(

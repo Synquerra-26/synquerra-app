@@ -9,7 +9,7 @@ void main() async {
   await bootstrapApp();
 
   if (kDebugMode) {
-    logTopFolders(); // add (no await)
+    logTopFolders();
   }
 
   runApp(const MyApp());

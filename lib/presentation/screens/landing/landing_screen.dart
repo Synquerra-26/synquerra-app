@@ -16,12 +16,13 @@ import '../../utils/colour_util.dart';
 import '../../utils/date_time_formatter.dart';
 import '../../widgets/app_motion_widgets.dart';
 import '../../widgets/async_state_view.dart';
+// Must expose: LandingSkeleton, SkeletonBanner, SkeletonHero,
+// SkeletonCollapsible, SkeletonTile
 import 'landing_skeleton.dart';
 import 'widgets/activity_feed_card.dart';
 import 'widgets/attention_banner.dart';
 import 'widgets/bottom_status_bar.dart';
 import 'widgets/hero_section.dart';
-import 'widgets/info_card.dart';
 import 'widgets/today_schedule_card.dart';
 import 'widgets/today_status_card.dart';
 import '../../themes/app_tokens.dart';
@@ -54,8 +55,9 @@ class _LandingScreenState extends State<LandingScreen> {
       ),
     );
 
+    // Completes when the bloc finishes refreshing (or errors out).
     await landingBloc.stream
-        .firstWhere((s) => s is! LandingLoading)
+        .firstWhere((s) => s is! LandingLoaded || !s.refreshing)
         .timeout(AppMotion.refreshTimeout, onTimeout: () => landingBloc.state);
   }
 
@@ -71,7 +73,9 @@ class _LandingScreenState extends State<LandingScreen> {
       ),
       body: BlocBuilder<LandingBloc, LandingState>(
         builder: (context, state) {
-          if (state is LandingInitial || state is LandingLoading) {
+          // Only the very first frame (before the bloc starts) shows the
+          // full-page skeleton. After that, each section handles its own.
+          if (state is LandingInitial) {
             return const LandingSkeleton();
           }
 
@@ -89,22 +93,20 @@ class _LandingScreenState extends State<LandingScreen> {
           if (state is LandingLoaded) {
             return BlocBuilder<AnalyticsBloc, AnalyticsState>(
               builder: (context, analyticsState) {
-                // Show skeleton only on the very first initial load when no data exists yet
-                final isInitialAnalyticsLoading =
-                    (analyticsState is AnalyticsInitial ||
-                    analyticsState is AnalyticsLoading);
-
-                if (isInitialAnalyticsLoading &&
-                    analyticsState is! AnalyticsLoaded) {
-                  return const LandingSkeleton();
-                }
-
-                // Extract latest point from WebSocket or REST fetch
+                // Latest point from WebSocket or REST fetch.
                 final latest =
                     analyticsState is AnalyticsLoaded &&
                         analyticsState.points.isNotEmpty
                     ? analyticsState.points.first
                     : null;
+
+                // Skeleton for the hero only while we have nothing to show.
+                // `latest == null` avoids a flash if analytics emits
+                // AnalyticsLoading during a refresh while data exists.
+                final analyticsLoading =
+                    latest == null &&
+                    (analyticsState is AnalyticsInitial ||
+                        analyticsState is AnalyticsLoading);
 
                 return RefreshIndicator(
                   onRefresh: _onRefresh,
@@ -113,6 +115,7 @@ class _LandingScreenState extends State<LandingScreen> {
                     device: widget.device,
                     state: state,
                     latest: latest,
+                    analyticsLoading: analyticsLoading,
                     onAttentionTap: widget.onAttentionTap,
                   ),
                 );
@@ -130,14 +133,21 @@ class _LoadedBody extends StatelessWidget {
   final DeviceEntity device;
   final LandingLoaded state;
   final AnalyticsEntity? latest;
+  final bool analyticsLoading;
   final VoidCallback? onAttentionTap;
 
   const _LoadedBody({
     required this.device,
     required this.state,
     required this.latest,
+    required this.analyticsLoading,
     this.onAttentionTap,
   });
+
+  /// Cross-fades between a section's skeleton and its real content.
+  /// Both children must have different keys for the switch to animate.
+  Widget _swap(Widget child) =>
+      AnimatedSwitcher(duration: AppMotion.slow, child: child);
 
   List<ActivityFeedEntry> _buildActivityFeed(
     DeviceEntity device,
@@ -230,15 +240,36 @@ class _LoadedBody extends StatelessWidget {
         ? deviceListState.devices
         : <DeviceEntity>[];
 
-    final scheduleStatus = _buildScheduleStatus(state.scheduleExecutions);
+    final alertsLoading = state.alertsStatus == LoadStatus.loading;
+    final schedulesLoading = state.schedulesStatus == LoadStatus.loading;
 
+    // Only compute when the data is actually there.
+    final scheduleStatus = schedulesLoading
+        ? null
+        : _buildScheduleStatus(state.scheduleExecutions);
+
+    // NOTE: `failed` currently renders the widget with empty data.
+    // Add a retry tile later if you want to surface failures.
     final items = <Widget>[
-      AttentionBanner(
-        devices: allDevices,
-        alerts: state.alerts,
-        onTap: onAttentionTap ?? () {},
+      _swap(
+        alertsLoading
+            ? const SkeletonBanner(key: ValueKey('banner-sk'))
+            : AttentionBanner(
+                key: const ValueKey('banner'),
+                devices: allDevices,
+                alerts: state.alerts,
+                onTap: onAttentionTap ?? () {},
+              ),
       ),
-      HeroSection(device: device, latest: latest),
+      _swap(
+        analyticsLoading
+            ? const SkeletonHero(key: ValueKey('hero-sk'))
+            : HeroSection(
+                key: const ValueKey('hero'),
+                device: device,
+                latest: latest,
+              ),
+      ),
       // InfoCard(
       //   icon: Icons.location_on_rounded,
       //   iconBg: AppColors.primary(context),
@@ -248,12 +279,30 @@ class _LoadedBody extends StatelessWidget {
       //       ? 'Updated ${DateTimeFormatter.formatRelativeTime(latest!.deviceTimestamp)}'
       //       : 'Awaiting latest location...',
       // ),
-      TodayStatusCard(
-        looksNormal: scheduleStatus.looksNormal,
-        logs: scheduleStatus.logs,
+      _swap(
+        scheduleStatus == null
+            ? const SkeletonCollapsible(
+                key: ValueKey('status-sk'),
+                kind: SkeletonTile.success,
+              )
+            : TodayStatusCard(
+                key: const ValueKey('status'),
+                looksNormal: scheduleStatus.looksNormal,
+                logs: scheduleStatus.logs,
+              ),
       ),
       TodayScheduleCard(device: device),
-      ActivityFeedCard(activities: _buildActivityFeed(device, state.alerts)),
+      _swap(
+        alertsLoading
+            ? const SkeletonCollapsible(
+                key: ValueKey('feed-sk'),
+                kind: SkeletonTile.info,
+              )
+            : ActivityFeedCard(
+                key: const ValueKey('feed'),
+                activities: _buildActivityFeed(device, state.alerts),
+              ),
+      ),
     ];
 
     return Column(
@@ -275,6 +324,7 @@ class _LoadedBody extends StatelessWidget {
         BottomMetricsBar(
           battery: latest?.battery ?? 0,
           temperature: latest?.temperature ?? 'NA',
+          gnssQuality: latest?.gnssQuality ?? 'NA',
         ),
       ],
     );
