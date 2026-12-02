@@ -11,6 +11,7 @@ class ApiConstants {
   static String deleteUser(String userId) => '/api/v1/users/$userId';
   static const String refreshToken = '/api/v1/auth/refresh-token';
   static const String signOut = '/api/v1/auth/sign-out';
+  static const String pusherAuth = '/api/v1/pusher/auth';
 
   // ── SignUp & Ownership ────────────────────────────
   static const String createPerson = '/api/v1/persons';

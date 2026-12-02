@@ -541,7 +541,9 @@ Future<void> initDependencies() async {
   );
 
   // ── Realtime (shared socket + device events) ────────────
-  sl.registerLazySingleton<RealtimeConnection>(() => RealtimeConnection());
+  sl.registerLazySingleton<RealtimeConnection>(
+    () => RealtimeConnection(sl<DioClient>().dio),
+  );
   sl.registerLazySingleton<DeviceEventsRealtimeDataSource>(
     () => DeviceEventsRealtimeDataSource(sl()),
   );

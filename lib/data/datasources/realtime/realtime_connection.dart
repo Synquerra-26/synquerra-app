@@ -1,17 +1,54 @@
 import 'dart:async';
 import 'package:dart_pusher_channels/dart_pusher_channels.dart';
+import 'package:dio/dio.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../network/api_constants.dart';
 
+class _PusherAuthDelegate
+    implements
+        EndpointAuthorizableChannelAuthorizationDelegate<
+          PrivateChannelAuthorizationData
+        > {
+  _PusherAuthDelegate(this._dio);
+  final Dio _dio;
+
+  @override
+  get onAuthFailed => null;
+
+  @override
+  // get authorizationEndpoint => Uri.parse(ApiConstants.pusherAuth);
+  @override
+  // get authorizationHeaders => const <String, String>{};
+  @override
+  Future<PrivateChannelAuthorizationData> authorizationData(
+    String socketId,
+    String channelName,
+  ) async {
+    AppLogger.d('Realtime', 'auth → socket=$socketId channel=$channelName');
+    final res = await _dio.post(
+      ApiConstants.pusherAuth,
+      data: {'socket_id': socketId, 'channel_name': channelName},
+    );
+    final body = res.data as Map<String, dynamic>;
+    final auth = (body['auth'] ?? body['data']?['auth']) as String;
+    return PrivateChannelAuthorizationData(authKey: auth);
+  }
+
+  // @override
+  // void dispose() {}
+}
+
 class RealtimeConnection {
+  RealtimeConnection(Dio dio) : _authDelegate = _PusherAuthDelegate(dio);
+  final _PusherAuthDelegate _authDelegate;
+
   PusherChannelsClient? _client;
   StreamSubscription? _connSub;
   StreamSubscription? _lifecycleSub;
   StreamSubscription? _clientEventSub;
   bool _connected = false;
 
-  final _channels = <String, PublicChannel>{};
-  // Per-channel subscriptions so release() can cancel them (fixes small leak).
+  final _channels = <String, PrivateChannel>{};
   final _channelSubs = <String, List<StreamSubscription>>{};
   final _errors = StreamController<String>.broadcast();
   Stream<String> get errors => _errors.stream;
@@ -19,13 +56,10 @@ class RealtimeConnection {
   void _ensureClient() {
     if (_client != null) return;
 
-    // 1. Built-in package logger: prints raw handshake / pusher:* messages.
-    //    If your version doesn't have this, delete the line.
     PusherChannelsPackageLogger.enableLogs();
 
     final scheme = ApiConstants.soketiUseTLS ? 'wss' : 'ws';
 
-    // 2. Log the exact config in use.
     AppLogger.d(
       'Realtime',
       'Connecting: $scheme://${ApiConstants.soketiHost}:'
@@ -48,8 +82,6 @@ class RealtimeConnection {
       },
     );
 
-    // 3. Lifecycle state (connecting / established / disconnected ...).
-    //    Also keeps _connected accurate on plain disconnects.
     _lifecycleSub = _client!.lifecycleStream.listen((s) {
       AppLogger.d('Realtime', 'Lifecycle: $s');
       if (s != PusherChannelsClientLifeCycleState.establishedConnection) {
@@ -57,13 +89,12 @@ class RealtimeConnection {
       }
     });
 
-    // 4. Every raw client-level event (pusher:connection_established,
-    //    pusher:error with code 4001 = bad app key, etc).
     _clientEventSub = _client!.eventStream.listen((e) {
       AppLogger.d('Realtime', 'CLIENT event=${e.name} data=${e.data}');
     });
 
-    // Fires on first connect AND every reconnect, so all channels resubscribe.
+    // On every (re)connect: new socket_id -> subscribe again.
+    // The delegate fetches a fresh auth automatically.
     _connSub = _client!.onConnectionEstablished.listen((_) {
       _connected = true;
       AppLogger.d('Realtime', 'Connected');
@@ -73,26 +104,24 @@ class RealtimeConnection {
       }
     });
 
-    // 5. Don't fire-and-forget connect(): surface failures.
     _client!
         .connect()
-        .then((_) {
-          AppLogger.d('Realtime', 'connect() future completed');
-        })
+        .then((_) => AppLogger.d('Realtime', 'connect() future completed'))
         .catchError((Object e, StackTrace st) {
           AppLogger.d('Realtime', 'connect() FAILED: $e\n$st');
           _errors.add(e.toString());
         });
   }
 
-  /// Returns the channel (cached by name) and subscribes when possible.
-  PublicChannel acquire(String name) {
+  PrivateChannel acquire(String name) {
     _ensureClient();
     final ch = _channels.putIfAbsent(name, () {
       AppLogger.d('Realtime', '+ channel created: $name');
-      final c = _client!.publicChannel(name);
+      final c = _client!.privateChannel(
+        name,
+        authorizationDelegate: _authDelegate,
+      );
       _channelSubs[name] = [
-        // RAW: every event on this channel, whatever its name
         c.bindToAll().listen(
           (e) => AppLogger.d(
             'Realtime',
