@@ -175,4 +175,5 @@ class AppIcons {
   static const IconData mapArea = Icons.map_rounded;
   static const IconData editLocation = Icons.edit_location_alt_rounded;
   static const IconData palette = Icons.palette_rounded;
+  static const IconData charging = Icons.bolt_rounded;
 }

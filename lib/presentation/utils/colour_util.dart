@@ -72,6 +72,17 @@ Color deviceSeverityColor(List<dynamic> deviceAlerts) {
   return AppColors.success;
 }
 
+// Signal (%)
+const int kSignalLow = 25; // <= red
+const int kSignalHigh = 60; // <= yellow
+
+Color signalColor(int? signal) {
+  if (signal == null) return AppColors.offline;
+  if (signal <= kSignalLow) return AppColors.danger;
+  if (signal <= kSignalHigh) return AppColors.warning;
+  return AppColors.success;
+}
+
 // TODO(logic): priority is a raw String on the entity. Use an enum there.
 // CRITICAL and HIGH share danger for now.
 Color priorityColor(String priority) {

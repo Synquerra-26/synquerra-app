@@ -60,6 +60,10 @@ class AppTextStyles {
     height: 1.4,
     letterSpacing: 0.5,
   );
+  // cardTitle - owner name on cards (between section 16 and title 20)
+
+  // nanoSize - status pill text, smaller than micro (11)
+  static const double nanoSize = 9;
 
   // avatarInitials - initials inside a UserAvatar, scaled to its radius
   static TextStyle avatarInitials(double radius, {required Color color}) =>
@@ -138,6 +142,9 @@ class AppTextStyles {
     height: 1.4,
     letterSpacing: 0.2,
   );
+
+  static TextStyle get cardTitle =>
+      _style(fontSize: 18, fontWeight: FontWeight.w700, height: 1.3);
 
   // ===== THEME-AWARE HELPERS =====
   // Keep these for backward compatibility

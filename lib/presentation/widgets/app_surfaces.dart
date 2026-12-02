@@ -77,12 +77,14 @@ class InfoPill extends StatelessWidget {
   final Color? dotColor;
   final Color background;
   final Color foreground;
+  final double? fontSize;
 
   const InfoPill({
     super.key,
     required this.label,
     required this.background,
     required this.foreground,
+    this.fontSize,
     this.icon,
     this.dotColor,
   });
@@ -119,7 +121,7 @@ class InfoPill extends StatelessWidget {
             style: AppTextStyles.metaWithColor(
               context,
               color: foreground,
-            ).copyWith(fontWeight: FontWeight.w600),
+            ).copyWith(fontWeight: FontWeight.w600, fontSize: fontSize),
           ),
         ),
       ],

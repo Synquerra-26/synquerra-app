@@ -1,3 +1,4 @@
+import 'package:aadyaa/presentation/utils/app_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -166,7 +167,7 @@ class _DevicesOverviewMapState extends State<DevicesOverviewMap> {
                 bottom: AppSpacing.sm,
                 right: AppSpacing.sm,
                 child: _MapRoundButton(
-                  icon: Icons.center_focus_strong_rounded,
+                  icon: AppIcons.recenterDevice,
                   tooltip: 'Show all devices',
                   onTap: () => _mapController.fitCamera(_fitFor(points)),
                 ),
