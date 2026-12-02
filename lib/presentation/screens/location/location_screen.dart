@@ -280,7 +280,10 @@ class _LocationScreenState extends State<LocationScreen> {
                   ),
                   GeofencePolygonLayer(onGeofenceTap: (_) {}),
                   const MapHistoryPolylineLayer(),
-                  const MapHistoryMarkersLayer(),
+                  MapHistoryMarkersLayer(
+                    deviceName: widget.device.displayOwnerName,
+                    photoUrl: widget.device.displayProfilePhoto,
+                  ),
                   MapUserLocationLayer(userLocationBloc: _userLocationBloc),
                 ],
               ),

@@ -15,6 +15,7 @@ import '../../themes/colors.dart';
 import 'device_list_skeleton.dart';
 import 'post_link_assign_flow.dart';
 import 'widgets/device_card.dart';
+import 'widgets/devices_overview_map.dart';
 import 'widgets/notification_bell.dart';
 import 'widgets/profile_menu_button.dart';
 
@@ -28,6 +29,8 @@ class DeviceListScreen extends StatefulWidget {
 
 class _DeviceListScreenState extends State<DeviceListScreen> {
   bool _promptChecked = false;
+  bool _mapExpanded = true;
+
   @override
   void initState() {
     super.initState();
@@ -109,6 +112,11 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
         automaticallyImplyLeading: false,
         centerTitle: false,
         actions: [
+          IconButton(
+            icon: Icon(_mapExpanded ? Icons.map_rounded : Icons.map_outlined),
+            tooltip: _mapExpanded ? 'Hide map' : 'Show map',
+            onPressed: () => setState(() => _mapExpanded = !_mapExpanded),
+          ),
           const NotificationBell(),
           ProfileMenuButton(
             user: user,
@@ -166,6 +174,28 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
                 color: AppColors.primary(context),
                 child: CustomScrollView(
                   slivers: [
+                    SliverToBoxAdapter(
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topCenter,
+                        child: _mapExpanded
+                            ? Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  0,
+                                ),
+                                child: DevicesOverviewMap(
+                                  devices: state.devices,
+                                  allAlerts: allAlerts,
+                                  onDeviceTap: _onDeviceTap,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),

@@ -10,10 +10,14 @@ import '../../../blocs/analytics/analytics_bloc.dart';
 import '../../../themes/app_tokens.dart';
 import '../../../themes/colors.dart';
 import '../../../utils/app_icons.dart';
+import '../../../widgets/device_map_marker.dart';
 import 'utils/curve_geometry.dart';
 
 class MapHistoryMarkersLayer extends StatelessWidget {
-  const MapHistoryMarkersLayer({super.key});
+  final String? deviceName;
+  final String? photoUrl;
+
+  const MapHistoryMarkersLayer({super.key, this.deviceName, this.photoUrl});
 
   static const _tag = 'MarkersLayer';
 
@@ -65,33 +69,37 @@ class MapHistoryMarkersLayer extends StatelessWidget {
           final point = points[index];
           final isSelected = index == loaded.sliderIndex;
           final baseColor = AppColors.primary(context);
+          final markerColor = isSelected ? AppColors.activeLocation : baseColor;
+          final latLng = LatLng(point.latitude!, point.longitude!);
 
           Marker marker;
 
           if (index == lastIndex) {
             AppLogger.d(
               _tag,
-              'BEFORE render [$index/$lastIndex] circle (last) → '
+              'BEFORE render [$index/$lastIndex] pin (last) → '
               '${point.latitude}, ${point.longitude} @ ${point.deviceTimestamp}',
             );
-            marker = _circleMarker(
-              point: point,
-              isSelected: isSelected,
-              color: baseColor,
+            marker = DeviceMapMarker.marker(
+              point: latLng,
+              name: deviceName,
+              photoUrl: photoUrl,
+              color: markerColor,
             );
           } else {
             final dir = CurveGeometry.tangentAt(offsets, index);
             if (dir == null) {
-              // Overlapping on screen: no meaningful direction, show a dot.
+              // Overlapping on screen: no meaningful direction, show a pin.
               AppLogger.d(
                 _tag,
-                'BEFORE render [$index/$lastIndex] circle (no direction) → '
+                'BEFORE render [$index/$lastIndex] pin (no direction) → '
                 '${point.latitude}, ${point.longitude} @ ${point.deviceTimestamp}',
               );
-              marker = _circleMarker(
-                point: point,
-                isSelected: isSelected,
-                color: baseColor,
+              marker = DeviceMapMarker.marker(
+                point: latLng,
+                name: deviceName,
+                photoUrl: photoUrl,
+                color: markerColor,
               );
             } else {
               final angle = math.atan2(dir.dx, -dir.dy);
@@ -136,29 +144,6 @@ class MapHistoryMarkersLayer extends StatelessWidget {
 
         return MarkerLayer(markers: markers);
       },
-    );
-  }
-
-  Marker _circleMarker({
-    required AnalyticsEntity point,
-    required bool isSelected,
-    required Color color,
-  }) {
-    final size = isSelected ? AppSize.icon : AppSize.iconSm;
-    return Marker(
-      point: LatLng(point.latitude!, point.longitude!),
-      width: size,
-      height: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.activeLocation : color,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: AppColors.mapMarkerOutline,
-            width: AppSize.stroke,
-          ),
-        ),
-      ),
     );
   }
 
