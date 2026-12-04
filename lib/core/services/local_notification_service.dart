@@ -27,7 +27,7 @@ class LocalNotificationService {
     );
     const details = NotificationDetails(android: androidDetails);
     await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000, // unique-ish id
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title,
       body,
       details,

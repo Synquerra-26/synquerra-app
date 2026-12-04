@@ -29,8 +29,8 @@ class AnalyticsRealtimeDataSource {
             ? jsonDecode(raw) as Map<String, dynamic>
             : raw as Map<String, dynamic>;
         _controller.add(AnalyticsModel.fromJson(json));
-      } catch (e) {
-        AppLogger.d('AnalyticsRealtime', 'Parse error: $e');
+      } catch (e, st) {
+        AppLogger.d('AnalyticsRealtime', 'Parse error: $e\n$st');
       }
     });
   }

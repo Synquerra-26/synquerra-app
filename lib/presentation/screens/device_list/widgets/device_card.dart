@@ -55,6 +55,7 @@ class DeviceCard extends StatelessWidget {
                     children: [
                       UserAvatar(
                         name: device.displayOwnerName,
+                        photoUrl: device.displayProfilePhoto,
                         radius: AppSize.avatarSm / 2,
                       ),
                       const SizedBox(width: AppSpacing.sm),
