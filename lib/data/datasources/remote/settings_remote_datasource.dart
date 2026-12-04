@@ -2,6 +2,7 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import '../../../core/error/app_exceptions.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../models/settings/reset_device_model.dart';
 import '../../models/settings/send_query_command_model.dart';
 import '../../models/settings/settings_model.dart';
 import '../../network/api_constants.dart';
@@ -135,5 +136,36 @@ class SettingsRemoteDataSource {
     }
 
     return SendQueryCommandModel.fromJson(rawData);
+  }
+
+  Future<ResetDeviceModel> resetDevice({required String deviceId}) async {
+    AppLogger.d(
+      'SettingsRemoteDataSource',
+      'resetDevice() called for deviceId: $deviceId',
+    );
+
+    final response = await _dioClient.dio.post(
+      ApiConstants.resetDevice,
+      data: {'device_id': deviceId},
+    );
+
+    final body = response.data as Map<String, dynamic>;
+
+    if (body['status'] != 'success') {
+      throw ServerException(
+        message: body['message'] ?? 'Failed to reset device.',
+        statusCode: response.statusCode,
+      );
+    }
+
+    final rawData = body['data'];
+    if (rawData == null || rawData is! Map<String, dynamic>) {
+      throw ServerException(
+        message: 'Invalid response received after resetting device.',
+        statusCode: response.statusCode,
+      );
+    }
+
+    return ResetDeviceModel.fromJson({...rawData, 'message': body['message']});
   }
 }

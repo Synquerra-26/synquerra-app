@@ -5,6 +5,8 @@ import '../../../../domain/entities/device/device_entity.dart';
 import '../../../blocs/analytics/analytics_bloc.dart';
 import '../../../blocs/manage/manage_bloc.dart';
 import '../../../themes/app_tokens.dart';
+import '../../../themes/colors.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/app_motion_widgets.dart';
 import 'emergency_contacts_section.dart';
 import 'mode_picker_row.dart';
@@ -53,6 +55,14 @@ class ManageBody extends StatelessWidget {
             ),
           ),
         ).entrance(context, index: 1),
+        const SizedBox(height: AppSpacing.lg),
+        AppButton(
+          label: 'Reset device',
+          isLoading: state.isResetting,
+          backgroundColor: AppColors.danger,
+          foregroundColor: AppColors.onDanger,
+          onPressed: () => bloc.add(ManageDeviceResetRequested(device.id)),
+        ).entrance(context, index: 2),
       ],
     );
   }

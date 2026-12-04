@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../themes/app_text_styles.dart';
 import '../../../themes/app_tokens.dart';
 import '../../../themes/colors.dart';
+import '../../../utils/date_time_formatter.dart';
 import '../../../utils/unit_formatter.dart';
+import '../../../widgets/app_motion_widgets.dart';
 import '../../../widgets/app_surfaces.dart';
 import '../../../widgets/user_avatar.dart';
 import '../../../../domain/entities/analytics/analytics_entity.dart';
@@ -17,14 +19,18 @@ class HeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = device.displayOwnerName;
+    final firstName = name.isEmpty ? name : name.split(RegExp(r'\s+')).first;
     final isOnline = device.isOnline ?? false;
     final onP = AppColors.onPrimary(context);
     final soft = AppAlpha.withAlpha(onP, AppAlpha.strong);
     final pillBg = AppAlpha.withAlpha(onP, AppAlpha.fill);
     final speed = latest?.speed;
     final moving = (speed ?? 0) > 0;
-    final alert = latest?.alert;
-    final hasAlert = alert != null && alert.isNotEmpty;
+
+    final address = latest?.userAddress ?? 'Address Unavailable';
+    final updated = latest?.deviceTimestamp != null
+        ? 'Updated ${DateTimeFormatter.formatRelativeTime(latest!.deviceTimestamp)}'
+        : 'Awaiting first fix';
 
     return AnimatedOpacity(
       duration: MediaQuery.disableAnimationsOf(context)
@@ -61,12 +67,11 @@ class HeroSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Name — online status (top-right corner)
                       Row(
                         children: [
                           Expanded(
                             child: Text(
-                              name,
+                              firstName,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.titleWithColor(
                                 context,
@@ -90,9 +95,8 @@ class HeroSection extends StatelessWidget {
                           ),
                         ],
                       ),
-                      // Mode, plain text
                       Text(
-                        latest!.modeName ?? " Unknown Mode",
+                        latest?.modeName ?? 'Unknown Mode',
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyWithColor(
                           context,
@@ -100,7 +104,6 @@ class HeroSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      // Speed — movement
                       Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.xs,
@@ -129,22 +132,39 @@ class HeroSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            // Alert: full width, starts under the avatar
+            Divider(height: 1, thickness: 1, color: pillBg),
+            const SizedBox(height: AppSpacing.md),
+            // Address + last updated (replaces the alert row)
             Row(
               children: [
-                Icon(
-                  hasAlert
-                      ? Icons.warning_amber_rounded
-                      : Icons.check_circle_outline_rounded,
-                  size: AppSize.icon,
-                  color: soft,
+                IconTile(
+                  icon: Icons.location_on_rounded,
+                  background: pillBg,
+                  foreground: onP,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: Text(
-                    hasAlert ? alert : 'No recent alerts',
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyWithColor(context, color: onP),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AnimatedText(
+                        address,
+                        style: AppTextStyles.bodyWithColor(
+                          context,
+                          color: onP,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      AnimatedText(
+                        updated,
+                        style: AppTextStyles.metaWithColor(
+                          context,
+                          color: soft,
+                        ),
+                        maxLines: 1,
+                      ),
+                    ],
                   ),
                 ),
               ],

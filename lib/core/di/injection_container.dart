@@ -10,6 +10,7 @@ import '../../data/datasources/realtime/realtime_connection.dart';
 import '../../data/datasources/remote/device_assignment_remote_datasource.dart';
 import '../../data/datasources/remote/mode_conditions_remote_data_source.dart';
 import '../../data/datasources/remote/relationship_remote_datasource.dart';
+import '../../data/datasources/remote/schedule_executions_remote_datasource.dart';
 import '../../data/datasources/remote/schedule_remote_datasource.dart';
 import '../../data/datasources/remote/settings_remote_datasource.dart';
 import '../../data/datasources/remote/sos_remote_datasource.dart';
@@ -19,6 +20,7 @@ import '../../data/repositories_impl/device_assignment_repository_impl.dart';
 import '../../data/repositories_impl/mode_conditions_repository_impl.dart';
 import '../../data/repositories_impl/realtime_events_repository_impl.dart';
 import '../../data/repositories_impl/relationship_repository_impl.dart';
+import '../../data/repositories_impl/schedule_execution_repository_impl.dart';
 import '../../data/repositories_impl/schedule_repository_impl.dart';
 import '../../data/repositories_impl/settings_repository_impl.dart';
 import '../../data/repositories_impl/sos_repository_impl.dart';
@@ -27,6 +29,7 @@ import '../../domain/repositories/device_assignment_repository.dart';
 import '../../domain/repositories/mode_conditions_repository.dart';
 import '../../domain/repositories/realtime_events_repository.dart';
 import '../../domain/repositories/relationship_repository.dart';
+import '../../domain/repositories/schedule_execution_repository.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/sos_repository.dart';
@@ -56,12 +59,14 @@ import '../../domain/usecases/schedule/delete_schedule_override_usecase.dart';
 import '../../domain/usecases/schedule/delete_schedule_usecase.dart';
 import '../../domain/usecases/schedule/get_my_schedules_usecase.dart';
 import '../../domain/usecases/schedule/get_schedule_by_id_usecase.dart';
+import '../../domain/usecases/schedule/get_schedule_executions_usecase.dart';
 import '../../domain/usecases/schedule/get_schedule_overrides_usecase.dart';
 import '../../domain/usecases/schedule/get_target_user_schedules_usecase.dart';
 import '../../domain/usecases/schedule/toggle_schedule_status_usecase.dart';
 import '../../domain/usecases/schedule/update_schedule_override_usecase.dart';
 import '../../domain/usecases/schedule/update_schedule_usecase.dart';
 import '../../domain/usecases/settings/get_settings_usecase.dart';
+import '../../domain/usecases/settings/reset_device_usecase.dart';
 import '../../domain/usecases/settings/update_phone_numbers_usecase.dart';
 import '../../domain/usecases/signup/delete_person_usecase.dart';
 import '../../domain/usecases/signup/signup_usecase.dart';
@@ -336,6 +341,7 @@ Future<void> initDependencies() async {
   sl.registerFactory<ModeBloc>(
     () => ModeBloc(getModesUseCase: sl(), switchModeUseCase: sl()),
   );
+  sl.registerLazySingleton(() => ResetDeviceUseCase(sl()));
   // ── Manage Feature ──────────────────────────────────────
   sl.registerFactory<ManageBloc>(
     () => ManageBloc(
@@ -344,6 +350,7 @@ Future<void> initDependencies() async {
       getSettingsUseCase: sl(),
       toggleAutoModeSwitchUseCase: sl(),
       updatePhoneNumbersUseCase: sl(),
+      resetDeviceUseCase: sl(),
     ),
   );
 
@@ -358,6 +365,7 @@ Future<void> initDependencies() async {
       // getAnalyticsUseCase: sl(),
       getAlertsUseCase: sl(),
       userHolder: sl(),
+      getScheduleExecutionsUseCase: sl(),
     ),
   );
 
@@ -483,20 +491,24 @@ Future<void> initDependencies() async {
       deleteScheduleOverrideUseCase: sl(),
     ),
   );
+  // ── Schedule Executions ──────────────────────────────────
+
+  sl.registerLazySingleton(() => ScheduleExecutionsRemoteDataSource(sl()));
+  sl.registerLazySingleton<ScheduleExecutionRepository>(
+    () => ScheduleExecutionRepositoryImpl(remote: sl()),
+  );
+  sl.registerLazySingleton(() => GetScheduleExecutionsUseCase(sl()));
 
   // ── Mode Conditions Feature ──────────────────────────────
 
-  // Remote data source
   sl.registerLazySingleton<ModeConditionsRemoteDataSource>(
     () => ModeConditionsRemoteDataSource(sl()),
   );
 
-  // Repository
   sl.registerLazySingleton<ModeConditionsRepository>(
     () => ModeConditionsRepositoryImpl(remote: sl()),
   );
 
-  // Use cases
   sl.registerLazySingleton<GetModeConditionsUseCase>(
     () => GetModeConditionsUseCase(sl()),
   );
@@ -529,7 +541,9 @@ Future<void> initDependencies() async {
   );
 
   // ── Realtime (shared socket + device events) ────────────
-  sl.registerLazySingleton<RealtimeConnection>(() => RealtimeConnection());
+  sl.registerLazySingleton<RealtimeConnection>(
+    () => RealtimeConnection(sl<DioClient>().dio),
+  );
   sl.registerLazySingleton<DeviceEventsRealtimeDataSource>(
     () => DeviceEventsRealtimeDataSource(sl()),
   );

@@ -85,10 +85,13 @@ class _ManageFeedbackListenerState extends State<_ManageFeedbackListener> {
     if (p.settings.autoModeSwitch != s.settings.autoModeSwitch) {
       return (
         text: s.settings.autoModeSwitch
-            ? 'Auto Mode turned on'
+            ? 'Changed to Auto Mode. Mode will be updated shortly'
             : 'Auto Mode turned off',
         isError: false,
       );
+    }
+    if (p.isResetting && !s.isResetting) {
+      return (text: 'Device reset successful', isError: false);
     }
     if (p.isSwitchingMode && !s.isSwitchingMode) {
       final name = s.modes

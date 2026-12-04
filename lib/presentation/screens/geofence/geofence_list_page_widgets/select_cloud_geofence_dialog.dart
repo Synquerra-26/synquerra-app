@@ -11,25 +11,25 @@ import '../../../widgets/app_surfaces.dart';
 Future<GeofenceEntity?> showSelectCloudGeofenceDialog(
   BuildContext context, {
   required List<GeofenceEntity> cloudGeofences,
-  required String slotNumber,
+  // required String slotNumber,
 }) {
   return showDialog<GeofenceEntity>(
     context: context,
     builder: (_) => SelectCloudGeofenceDialog(
       cloudGeofences: cloudGeofences,
-      slotNumber: slotNumber,
+      // slotNumber: slotNumber,
     ),
   );
 }
 
 class SelectCloudGeofenceDialog extends StatefulWidget {
   final List<GeofenceEntity> cloudGeofences;
-  final String slotNumber;
+  // final String slotNumber;
 
   const SelectCloudGeofenceDialog({
     super.key,
     required this.cloudGeofences,
-    required this.slotNumber,
+    // required this.slotNumber,
   });
 
   @override
@@ -45,7 +45,7 @@ class _SelectCloudGeofenceDialogState extends State<SelectCloudGeofenceDialog> {
     final items = widget.cloudGeofences;
 
     return AlertDialog(
-      title: Text('Assign to slot ${widget.slotNumber}'),
+      title: Text('Assign to Smart Safe Zones}'),
       content: SizedBox(
         width: double.maxFinite,
         child: items.isEmpty

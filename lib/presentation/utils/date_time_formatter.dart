@@ -164,4 +164,38 @@ class DateTimeFormatter {
         ? 'From ${fmt.format(from)}'
         : '${fmt.format(from)} – ${fmt.format(to)}';
   }
+
+  /// India Standard Time is a fixed UTC+5:30 offset (no DST).
+  static const Duration istOffset = Duration(hours: 5, minutes: 30);
+
+  /// Converts a UTC time-only string ("03:30" or "03:30:00") to an IST
+  /// 12-hour string ("9:00 AM"). Returns the input if unparseable.
+  static String formatUtcTimeStringAsIst(String? value) {
+    if (value == null || value.isEmpty) return '--:--';
+    final parts = value.split(':');
+    final hour = parts.length >= 2 ? int.tryParse(parts[0]) : null;
+    final minute = parts.length >= 2 ? int.tryParse(parts[1]) : null;
+    if (hour == null || minute == null) return value;
+
+    final now = DateTime.now().toUtc();
+    final utc = DateTime.utc(now.year, now.month, now.day, hour, minute);
+    final ist = utc.add(istOffset);
+    return DateFormat('h:mm a').format(ist);
+  }
+
+  /// "04:30" or "04:30:00" (UTC) -> TimeOfDay in IST (10:00).
+  static TimeOfDay utcTimeStringToIstTimeOfDay(String? value) {
+    if (value == null || value.isEmpty) {
+      return const TimeOfDay(hour: 0, minute: 0);
+    }
+    final parts = value.split('.').first.split(':');
+    final hour = int.tryParse(parts[0]) ?? 0;
+    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    final total = (hour * 60 + minute + istOffset.inMinutes) % (24 * 60);
+    return TimeOfDay(hour: total ~/ 60, minute: total % 60);
+  }
+
+  /// DateTime -> "10:30 AM", or '--:--' when null.
+  static String formatTimeAmPm(DateTime? dt) =>
+      dt == null ? '--:--' : DateFormat('h:mm a').format(dt);
 }

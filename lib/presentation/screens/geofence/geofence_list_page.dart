@@ -27,11 +27,13 @@ import 'geofence_list_skeleton.dart';
 
 class GeofenceListPage extends StatefulWidget {
   final String deviceId;
+  final String carrier;
   final LatLng initialCenter;
 
   const GeofenceListPage({
     super.key,
     required this.deviceId,
+    required this.carrier,
     required this.initialCenter,
   });
 
@@ -42,6 +44,10 @@ class GeofenceListPage extends StatefulWidget {
 class _GeofenceListPageState extends State<GeofenceListPage> {
   final _searchController = TextEditingController();
   String _query = '';
+
+  bool _geofencesReady = false;
+  bool _conditionsReady = false;
+  bool _checking = false;
 
   // TODO(logic): move cached lists to bloc state (keep last loaded data
   // while loading / operating).
@@ -81,27 +87,78 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     return null;
   }
 
-  void _openModeDialog(GeofenceEntity geofence) {
-    showDialog(
+  Future<bool?> _openModeDialog(
+    GeofenceEntity geofence, {
+    bool forced = false,
+  }) {
+    return showDialog<bool>(
       context: context,
+      barrierDismissible: !forced,
       builder: (_) => BlocProvider.value(
         value: context.read<ModeConditionBloc>(),
         child: ConfigureTriggerModeDialog(
           deviceId: widget.deviceId,
           geofence: geofence,
           existing: _conditionFor(geofence),
+          dismissible: !forced,
         ),
       ),
     );
+  }
+
+  void _scheduleModeCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkMissingModes());
+  }
+
+  Future<void> _checkMissingModes() async {
+    if (!mounted || _checking) return;
+    if (!_geofencesReady || !_conditionsReady) return;
+
+    // Only when this page is on top (no add page / dialog above it).
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    // Only on settled data, never mid-load or mid-save.
+    final geoState = context.read<GeofenceBloc>().state;
+    final modeState = context.read<ModeConditionBloc>().state;
+    if (geoState is! GeofenceLoaded) return;
+    if (modeState is! ModeConditionLoaded &&
+        modeState is! ModeConditionOperationError) {
+      return;
+    }
+
+    final missing = _geofences.where((g) => _conditionFor(g) == null).toList();
+    if (missing.isEmpty) return;
+
+    _checking = true;
+    final saved = await _openModeDialog(missing.first, forced: true);
+    _checking = false;
+
+    // The reload may have finished while the dialog was closing.
+    if (saved == true) _checkMissingModes();
+  }
+
+  Future<void> _openAddPage({GeofenceEntity? existing}) async {
+    await AppRouter.pushAddGeofence(
+      context,
+      bloc: context.read<GeofenceBloc>(),
+      modeConditionBloc: context.read<ModeConditionBloc>(),
+      deviceId: widget.deviceId,
+      carrier: widget.carrier,
+      initialCenter: widget.initialCenter,
+      existing: existing,
+      existingCondition: existing == null ? null : _conditionFor(existing),
+    );
+    // Covers the "geofence created but mode failed" case (no reload happens).
+    if (mounted) _checkMissingModes();
   }
 
   void _confirmDelete(BuildContext context, GeofenceEntity geofence) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Geofence'),
+        title: const Text('Delete Safe Zone'),
         content: Text(
-          'Are you sure you want to delete "${geofence.geofenceName}"?',
+          'Are you sure you want to delete "${geofence.geofenceName}"? /n Note: All related schedules will be deleted',
         ),
         actions: [
           TextButton(
@@ -126,17 +183,14 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
   }
 
   /// Cross button: confirm, then unassign by slot number only.
-  void _confirmUnassign(GeofenceSlot slot) {
-    final geofence = slot.geofence;
-    if (geofence == null) return;
-
+  void _confirmUnassign(GeofenceEntity geofence) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Unassign Geofence'),
+        title: const Text('Remove from Safe Places'),
         content: Text(
-          'Remove "${geofence.geofenceName}" from slot ${slot.index}? '
-          'It will go back to cloud geofences.',
+          'Remove "${geofence.geofenceName}" from Smart Safe Places? '
+          'It will go back to general geofences.',
         ),
         actions: [
           TextButton(
@@ -144,7 +198,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
             child: const Text('Cancel'),
           ),
           AppButton(
-            label: 'Unassign',
+            label: 'Remove',
             fullWidth: false,
             backgroundColor: AppColors.danger,
             foregroundColor: AppColors.onDanger,
@@ -164,14 +218,18 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
   }
 
   /// Plus button on an empty slot: pick a cloud geofence, then assign it.
-  Future<void> _assignToSlot(
-    GeofenceSlot slot,
+  /// Picks a general geofence and puts it in the lowest free slot.
+  /// Slots are in number order, so the first empty one is the lowest.
+  Future<void> _addToSafePlaces(
+    List<GeofenceSlot> slots,
     List<GeofenceEntity> cloudGeofences,
   ) async {
+    final free = slots.where((s) => s.isEmpty).firstOrNull;
+    if (free == null) return;
+
     final picked = await showSelectCloudGeofenceDialog(
       context,
       cloudGeofences: cloudGeofences,
-      slotNumber: '${slot.index}',
     );
 
     if (picked == null || !mounted) return;
@@ -180,18 +238,8 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       GeofenceAssign(
         deviceId: widget.deviceId,
         geofenceId: picked.id,
-        geofenceNumber: slot.number,
+        geofenceNumber: free.number,
       ),
-    );
-  }
-
-  void _openAddPage({GeofenceEntity? existing}) {
-    AppRouter.pushAddGeofence(
-      context,
-      bloc: context.read<GeofenceBloc>(),
-      deviceId: widget.deviceId,
-      initialCenter: widget.initialCenter,
-      existing: existing,
     );
   }
 
@@ -210,7 +258,11 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
     return BlocListener<ModeConditionBloc, ModeConditionState>(
       listener: (context, state) {
         if (state is ModeConditionLoaded) {
-          setState(() => _conditions = state.conditions);
+          setState(() {
+            _conditions = state.conditions;
+            _conditionsReady = true;
+          });
+          _scheduleModeCheck();
         } else if (state is ModeConditionCreated) {
           AppSnackBar.success(context, 'Trigger mode saved.');
         } else if (state is ModeConditionUpdated) {
@@ -218,26 +270,33 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         } else if (state is ModeConditionDeleted) {
           AppSnackBar.success(context, 'Trigger mode removed.');
         } else if (state is ModeConditionOperationError) {
-          AppSnackBar.error(context, state.message);
+          if (ModalRoute.of(context)?.isCurrent == true) {
+            AppSnackBar.error(context, state.message);
+          }
+          _scheduleModeCheck();
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Geofences')),
+        appBar: AppBar(title: const Text('Safe Zones')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openAddPage,
           icon: Icon(AppIcons.add),
-          label: const Text('New Geofence'),
+          label: const Text('New Safe Zone'),
         ),
         body: BlocConsumer<GeofenceBloc, GeofenceState>(
           listener: (context, state) {
             if (state is GeofenceLoaded) {
-              setState(() => _geofences = state.geofences);
+              setState(() {
+                _geofences = state.geofences;
+                _geofencesReady = true;
+              });
+              _scheduleModeCheck();
             } else if (state is GeofenceDeleted) {
-              AppSnackBar.success(context, 'Geofence deleted.');
+              AppSnackBar.success(context, 'Safe Zone deleted.');
             } else if (state is GeofenceAssigned) {
-              AppSnackBar.success(context, 'Geofence assigned to device.');
+              AppSnackBar.success(context, 'Safe Zone assigned to device.');
             } else if (state is GeofenceUnassigned) {
-              AppSnackBar.success(context, 'Geofence unassigned from device.');
+              AppSnackBar.success(context, 'Safe Zone unassigned from device.');
             } else if (state is GeofenceOperationError) {
               AppSnackBar.error(context, state.message);
             }
@@ -252,7 +311,12 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
             // Device section is a fixed 3-slot layout built from ALL
             // geofences (search does not hide slots).
             final slots = GeofenceSlot.fromGeofences(geofences);
-            final used = slots.where((s) => !s.isEmpty).length;
+            final safe = [
+              for (final s in slots)
+                if (s.geofence != null) s.geofence!,
+            ];
+            final used = safe.length;
+            final hasFreeSlot = used < GeofenceSlot.totalSlots;
 
             final cloudAll = geofences.where((g) => !g.isSyncToDevice).toList();
             final cloudFiltered = _filtered(cloudAll);
@@ -277,7 +341,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                       controller: _searchController,
                       onChanged: (v) => setState(() => _query = v),
                       decoration: InputDecoration(
-                        hintText: 'Search cloud geofences...',
+                        hintText: 'Search Safe Zones...',
                         prefixIcon: Icon(AppIcons.search),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
@@ -311,17 +375,17 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
                             spacing: AppSpacing.smd,
                             children: [
                               _SectionHeader(
-                                title: 'Important',
+                                title: 'Smart Safe Zones',
                                 count: '$used/${GeofenceSlot.totalSlots}',
                                 dotColor: AppColors.success,
                                 background: AppColors.successContainer,
                               ),
                               DeviceGeofenceSlots(
-                                slots: slots,
+                                geofences: safe,
+                                canAdd: hasFreeSlot,
                                 modeNameFor: (g) =>
                                     _conditionFor(g)?.mode?.name,
-                                onAddToSlot: (slot) =>
-                                    _assignToSlot(slot, cloudAll),
+                                onAdd: () => _addToSafePlaces(slots, cloudAll),
                                 onTap: _onTileTab,
                                 onEdit: (g) => _openAddPage(existing: g),
                                 onDelete: (g) => _confirmDelete(context, g),
@@ -358,7 +422,7 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
       spacing: AppSpacing.smd,
       children: [
         _SectionHeader(
-          title: 'General',
+          title: 'Safe Zones',
           count: '${items.length}',
           dotColor: AppColors.info,
           background: AppColors.infoContainer,
@@ -366,10 +430,10 @@ class _GeofenceListPageState extends State<GeofenceListPage> {
         if (items.isEmpty)
           AppEmptyState(
             icon: hasAnyCloud ? AppIcons.search : AppIcons.geofence,
-            title: hasAnyCloud ? 'No matches' : 'No cloud geofences yet',
+            title: hasAnyCloud ? 'No matches' : 'No Sade Zones yet',
             message: hasAnyCloud
-                ? 'No geofences match your search.'
-                : 'Tap New Geofence to create one.',
+                ? 'No Safe Zones match your search.'
+                : 'Tap New Safe Zone to create one.',
           ),
         for (final g in items)
           GeofenceListTile(

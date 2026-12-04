@@ -67,6 +67,7 @@ class GeofenceBloc extends Bloc<GeofenceEvent, GeofenceState> {
     emit(const GeofenceOperationLoading());
     final result = await _createGeofenceUseCase(
       deviceId: event.deviceId,
+      carrier: event.carrier,
       name: event.name,
       isActive: event.isActive,
       // isSyncToDevice: event.isSyncToDevice,
@@ -96,6 +97,7 @@ class GeofenceBloc extends Bloc<GeofenceEvent, GeofenceState> {
     emit(const GeofenceOperationLoading());
     final result = await _editGeofenceUseCase(
       deviceId: event.deviceId,
+      carrier: event.carrier,
       id: event.id,
       name: event.name,
       isActive: event.isActive,

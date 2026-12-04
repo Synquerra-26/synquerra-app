@@ -34,18 +34,47 @@ class AnalyticsQueries {
           battery
           signal
           temperature 
+          gnssQuality
           deviceTimestamp
           type
           geofence {
-            geofence_name
-            geofence_number
-            geofence_id
+            geofenceName
+            geofenceNumber
+            geofenceId
           }
           address {
             address
           }
           mode {
             name
+          }
+        }
+      }
+    ''';
+  }
+
+  /// Builds the `scheduleExecutions` query for a device.
+  ///
+  /// [userId] is optional; when null it is sent as `null` to the server.
+  static String scheduleExecutionsByDeviceId({
+    required String deviceId,
+    required String startDate,
+    required String endDate,
+
+    String? userId,
+  }) {
+    final userIdArg = userId != null ? '"$userId"' : 'null';
+
+    return '''
+      query AnalyticsDataByDeviceId {
+        scheduleExecutions(userId: $userIdArg, deviceId: "$deviceId", startDate: "$startDate", endDate: "$endDate") {
+          status
+          firstEntryTime
+          lastExitTime
+          schedule {
+            title
+            startTime
+            endTime
           }
         }
       }

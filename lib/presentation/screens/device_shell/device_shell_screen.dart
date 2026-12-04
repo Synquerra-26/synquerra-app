@@ -115,6 +115,7 @@ class _DeviceShellScreenState extends State<DeviceShellScreen> {
                   ],
                   child: GeofenceListPage(
                     deviceId: widget.device.id,
+                    carrier: widget.device.displayRealUserId,
                     initialCenter: _defaultCenter,
                   ),
                 )
@@ -150,7 +151,7 @@ class _DeviceShellScreenState extends State<DeviceShellScreen> {
           NavigationDestination(
             icon: Icon(Icons.shield_outlined),
             selectedIcon: Icon(Icons.shield_rounded),
-            label: 'Geofence',
+            label: 'Safe Zones',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),

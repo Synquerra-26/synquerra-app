@@ -93,6 +93,7 @@ class GeofenceRemoteDataSource {
 
   Future<GeofenceModel> createGeofence({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -117,6 +118,7 @@ class GeofenceRemoteDataSource {
         ApiConstants.createGeofence,
         data: {
           'device_id': deviceId,
+          'carrier': carrier,
           'geofence_name': name,
           'is_active': isActive,
           // 'is_sync_to_device': isSyncToDevice,
@@ -165,6 +167,7 @@ class GeofenceRemoteDataSource {
 
   Future<GeofenceModel> editGeofence({
     required String deviceId,
+    required String carrier,
     required String id,
     required String name,
     required bool isActive,
@@ -190,6 +193,7 @@ class GeofenceRemoteDataSource {
       final response = await _dioClient.dio.patch(
         ApiConstants.editGeofence(id),
         data: {
+          'carrier': carrier,
           'geofence_name': name,
           'is_active': isActive,
           // 'is_sync_to_device': isSyncToDevice,

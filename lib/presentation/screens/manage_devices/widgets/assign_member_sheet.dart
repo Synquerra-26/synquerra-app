@@ -48,6 +48,8 @@ class AssignMemberSheet extends StatefulWidget {
   }) {
     return showAppBottomSheet<void>(
       context,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
       builder: (_) => AssignMemberSheet(
         device: device,
         currentUserId: currentUserId,
@@ -95,8 +97,9 @@ class _AssignMemberSheetState extends State<AssignMemberSheet> {
 
     // Collect IDs of members already associated with this device
     final assignedPersonIds = <String>{
-      for (final a in widget.device.assignments)
-        if (a.userId.isNotEmpty) a.userId,
+      if (!widget.carrierOnly)
+        for (final a in widget.device.assignments)
+          if (a.userId.isNotEmpty) a.userId,
     };
 
     _availablePersons = <RelatedUserEntity>[];

@@ -10,6 +10,7 @@ import '../../../domain/entities/device/device_entity.dart';
 import '../../../domain/entities/schedule/schedule_entity.dart';
 import '../../blocs/device_list/device_list_bloc.dart';
 import '../../blocs/schedule_form/schedule_form_bloc.dart';
+import '../../utils/date_time_formatter.dart';
 import '../../widgets/app_motion_widgets.dart';
 import '../../widgets/app_overlays.dart';
 import 'widgets/basic_details_section.dart';
@@ -36,6 +37,8 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
   final _arrivalGraceController = TextEditingController(text: '10');
   final _departureBufferController = TextEditingController(text: '5');
   final _minStayController = TextEditingController();
+  String? _originalGeofenceId;
+  String? _originalGeofenceName;
 
   String? _selectedGeofenceId;
   String _selectedPriority = 'MEDIUM';
@@ -59,6 +62,9 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
   void initState() {
     super.initState();
 
+    debugPrint(
+      '[FORM] initState isEdit=${widget.isEdit} scheduleId=${widget.scheduleId}',
+    );
     final formBloc = context.read<ScheduleFormBloc>();
 
     if (widget.isEdit) {
@@ -96,19 +102,19 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
     return endMinutes <= startMinutes;
   }
 
-  TimeOfDay _parseTime(String timeStr) {
-    if (timeStr.isEmpty) {
-      return const TimeOfDay(hour: 0, minute: 0);
-    }
+  // TimeOfDay _parseTime(String timeStr) {
+  //   if (timeStr.isEmpty) {
+  //     return const TimeOfDay(hour: 0, minute: 0);
+  //   }
 
-    final cleanStr = timeStr.split('.').first;
-    final parts = cleanStr.split(':');
+  //   final cleanStr = timeStr.split('.').first;
+  //   final parts = cleanStr.split(':');
 
-    return TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 0,
-      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
-    );
-  }
+  //   return TimeOfDay(
+  //     hour: int.tryParse(parts[0]) ?? 0,
+  //     minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+  //   );
+  // }
 
   String _formatTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}:'
@@ -124,10 +130,14 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
     _minStayController.text = schedule.minimumStayMins?.toString() ?? '';
 
     _selectedGeofenceId = schedule.geofenceId;
+    _originalGeofenceId = schedule.geofenceId;
+    _originalGeofenceName = schedule.geofenceName;
     _selectedPriority = schedule.priority;
 
-    _startTime = _parseTime(schedule.startTime);
-    _endTime = _parseTime(schedule.endTime);
+    _startTime = DateTimeFormatter.utcTimeStringToIstTimeOfDay(
+      schedule.startTime,
+    );
+    _endTime = DateTimeFormatter.utcTimeStringToIstTimeOfDay(schedule.endTime);
     _crossesMidnight = _computeCrossesMidnight(_startTime, _endTime);
 
     _dateSelectionMode = schedule.customDates.isNotEmpty ? 'custom' : 'range';
@@ -286,6 +296,8 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
                             geofenceLoading: formState.isLoadingGeofences,
                             geofenceError: formState.geofenceError,
                             selectedGeofenceId: _selectedGeofenceId,
+                            originalGeofenceId: _originalGeofenceId,
+                            originalGeofenceName: _originalGeofenceName,
                             onGeofenceChanged: (value) {
                               setState(() => _selectedGeofenceId = value);
                             },

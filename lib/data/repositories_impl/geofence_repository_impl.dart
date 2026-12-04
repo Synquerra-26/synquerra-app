@@ -21,6 +21,7 @@ class GeofenceRepositoryImpl implements GeofenceRepository {
   @override
   Future<Either<Failure, GeofenceEntity>> createGeofence({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -37,6 +38,7 @@ class GeofenceRepositoryImpl implements GeofenceRepository {
   }) => safeCall(
     call: () => _remote.createGeofence(
       deviceId: deviceId,
+      carrier: carrier,
       name: name,
       isActive: isActive,
       // isSyncToDevice: isSyncToDevice,
@@ -57,6 +59,7 @@ class GeofenceRepositoryImpl implements GeofenceRepository {
   @override
   Future<Either<Failure, GeofenceEntity>> editGeofence({
     required String deviceId,
+    required String carrier,
     required String name,
     required bool isActive,
     // required bool isSyncToDevice,
@@ -75,6 +78,7 @@ class GeofenceRepositoryImpl implements GeofenceRepository {
   }) => safeCall(
     call: () => _remote.editGeofence(
       deviceId: deviceId,
+      carrier: carrier,
       name: name,
       isActive: isActive,
       // isSyncToDevice: isSyncToDevice,

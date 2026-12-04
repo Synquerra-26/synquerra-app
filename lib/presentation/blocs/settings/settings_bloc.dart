@@ -10,16 +10,16 @@ part 'settings_state.dart';
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final GetSettingsUseCase _getSettingsUseCase;
-  final UpdatePhoneNumbersUseCase _updatePhoneNumbersUseCase;
+  // final UpdatePhoneNumbersUseCase _updatePhoneNumbersUseCase;
 
   SettingsBloc({
     required GetSettingsUseCase getSettingsUseCase,
     required UpdatePhoneNumbersUseCase updatePhoneNumbersUseCase,
   }) : _getSettingsUseCase = getSettingsUseCase,
-       _updatePhoneNumbersUseCase = updatePhoneNumbersUseCase,
+       //  _updatePhoneNumbersUseCase = updatePhoneNumbersUseCase,
        super(SettingsInitial()) {
     on<SettingsLoadRequested>(_onLoadRequested);
-    on<SettingsUpdatePhoneNumbersRequested>(_onUpdatePhoneNumbers);
+    // on<SettingsUpdatePhoneNumbersRequested>(_onUpdatePhoneNumbers);
   }
 
   Future<void> _onLoadRequested(
@@ -43,39 +43,39 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     );
   }
 
-  Future<void> _onUpdatePhoneNumbers(
-    SettingsUpdatePhoneNumbersRequested event,
-    Emitter<SettingsState> emit,
-  ) async {
-    if (state is! SettingsLoaded) return;
-    final currentState = state as SettingsLoaded;
+  // Future<void> _onUpdatePhoneNumbers(
+  //   SettingsUpdatePhoneNumbersRequested event,
+  //   Emitter<SettingsState> emit,
+  // ) async {
+  //   if (state is! SettingsLoaded) return;
+  //   final currentState = state as SettingsLoaded;
 
-    AppLogger.d(
-      'SettingsBloc',
-      'Updating phone numbers for deviceId: ${event.deviceId}',
-    );
-    emit(currentState.copyWith(isUpdating: true, updateError: null));
+  //   AppLogger.d(
+  //     'SettingsBloc',
+  //     'Updating phone numbers for deviceId: ${event.deviceId}',
+  //   );
+  //   emit(currentState.copyWith(isUpdating: true, updateError: null));
 
-    final result = await _updatePhoneNumbersUseCase(
-      deviceId: event.deviceId,
-      phoneNum1: event.phoneNum1,
-      phoneNum2: event.phoneNum2,
-    );
+  //   final result = await _updatePhoneNumbersUseCase(
+  //     deviceId: event.deviceId,
+  //     phoneNum1: event.phoneNum1,
+  //     phoneNum2: event.phoneNum2,
+  //   );
 
-    result.fold(
-      (failure) {
-        AppLogger.d('SettingsBloc', 'Update failed: ${failure.message}');
-        emit(
-          currentState.copyWith(
-            isUpdating: false,
-            updateError: failure.userMessage,
-          ),
-        );
-      },
-      (updatedSettings) {
-        AppLogger.d('SettingsBloc', 'Phone numbers updated successfully');
-        emit(SettingsLoaded(settings: updatedSettings));
-      },
-    );
-  }
+  //   result.fold(
+  //     (failure) {
+  //       AppLogger.d('SettingsBloc', 'Update failed: ${failure.message}');
+  //       emit(
+  //         currentState.copyWith(
+  //           isUpdating: false,
+  //           updateError: failure.userMessage,
+  //         ),
+  //       );
+  //     },
+  //     (updatedSettings) {
+  //       AppLogger.d('SettingsBloc', 'Phone numbers updated successfully');
+  //       emit(SettingsLoaded(settings: updatedSettings));
+  //     },
+  //   );
+  // }
 }

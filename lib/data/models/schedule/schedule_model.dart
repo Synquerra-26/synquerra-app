@@ -5,6 +5,7 @@ class ScheduleModel {
   final String targetUserId;
   final String deviceId;
   final String geofenceId;
+  final String geofenceName;
   final String title;
   final String? description;
   final String startTime;
@@ -29,6 +30,7 @@ class ScheduleModel {
     required this.targetUserId,
     required this.deviceId,
     required this.geofenceId,
+    required this.geofenceName,
     required this.title,
     this.description,
     required this.startTime,
@@ -67,6 +69,8 @@ class ScheduleModel {
       deviceId: (device['device_id'] ?? device['deviceId'] ?? '') as String,
       geofenceId:
           (geofence['geofence_id'] ?? geofence['geofenceId'] ?? '') as String,
+      geofenceName:
+          (geofence['geofence_name'] ?? geofence['name'] ?? '') as String,
       title: (json['title'] ?? '') as String,
       description: json['description'] as String?,
       startTime: (json['start_time'] ?? json['startTime'] ?? '') as String,
@@ -114,6 +118,7 @@ class ScheduleModel {
     targetUserId: targetUserId,
     deviceId: deviceId,
     geofenceId: geofenceId,
+    geofenceName: geofenceName,
     title: title,
     description: description,
     startTime: startTime,

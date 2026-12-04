@@ -1,6 +1,7 @@
 // lib/presentation/utils/colour_util.dart
 import 'package:flutter/material.dart';
 import '../../domain/entities/alerts/alert_entity.dart';
+import '../../domain/utils/schedule_timing_calculator.dart';
 import '../themes/colors.dart';
 
 // ======================================================= thresholds
@@ -50,16 +51,11 @@ Color temperatureColor(dynamic temp) {
   return AppColors.success;
 }
 
-Color alertColor(AlertEntity alert) {
-  switch (alert.severity) {
-    case AlertSeverity.critical:
-      return AppColors.danger;
-    case AlertSeverity.warning:
-      return AppColors.warning;
-    case AlertSeverity.advisory:
-      return AppColors.success;
-  }
-}
+Color alertColor(AlertEntity alert) => switch (alert.severity) {
+  AlertSeverity.critical || AlertSeverity.high => AppColors.danger,
+  AlertSeverity.medium || AlertSeverity.warning => AppColors.warning,
+  AlertSeverity.advisory || AlertSeverity.info => AppColors.success,
+};
 
 Color deviceSeverityColor(List<dynamic> deviceAlerts) {
   final hasCritical = deviceAlerts.any(
@@ -73,6 +69,17 @@ Color deviceSeverityColor(List<dynamic> deviceAlerts) {
   );
   if (hasCritical) return AppColors.danger;
   if (hasWarning) return AppColors.warning;
+  return AppColors.success;
+}
+
+// Signal (%)
+const int kSignalLow = 25; // <= red
+const int kSignalHigh = 60; // <= yellow
+
+Color signalColor(int? signal) {
+  if (signal == null) return AppColors.offline;
+  if (signal <= kSignalLow) return AppColors.danger;
+  if (signal <= kSignalHigh) return AppColors.warning;
   return AppColors.success;
 }
 
@@ -108,3 +115,37 @@ Color onGeofenceColor(Color background) =>
     ThemeData.estimateBrightnessForColor(background) == Brightness.dark
     ? AppColors.onColorLight
     : AppColors.onColorDark;
+
+/// Early or on time = good, late = warning.
+Color arrivalColor(TimingKind kind) => switch (kind) {
+  TimingKind.early || TimingKind.onTime => AppColors.success,
+  TimingKind.late => AppColors.warning,
+};
+
+/// Leaving early = warning, on time or late = fine.
+Color departureColor(TimingKind kind) => switch (kind) {
+  TimingKind.late || TimingKind.onTime => AppColors.success,
+  TimingKind.early => AppColors.warning,
+};
+
+Color scheduleStatusColor(String status) => switch (status.toUpperCase()) {
+  'COMPLETED' => AppColors.success,
+  'PARTIAL' => AppColors.warning,
+  'MISSED' || 'OUTSIDE' => AppColors.danger,
+  _ => AppColors.offline,
+};
+
+Color accuracyColor(String? accuracy) {
+  switch (accuracy?.trim().toUpperCase()) {
+    case 'EXCELLENT':
+    case 'VERY GOOD':
+    case 'GOOD':
+      return AppColors.success;
+    case 'AVERAGE':
+      return AppColors.warning;
+    case 'ROUGH':
+      return AppColors.danger;
+    default:
+      return AppColors.offline;
+  }
+}

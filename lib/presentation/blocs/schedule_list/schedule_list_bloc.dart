@@ -170,6 +170,7 @@ class ScheduleListBloc extends Bloc<ScheduleListEvent, ScheduleListState> {
                 targetUserId: s.targetUserId,
                 deviceId: s.deviceId,
                 geofenceId: s.geofenceId,
+                geofenceName: s.geofenceName,
                 title: s.title,
                 description: s.description,
                 startTime: s.startTime,

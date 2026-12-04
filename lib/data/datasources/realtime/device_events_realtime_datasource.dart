@@ -19,7 +19,7 @@ class DeviceEventsRealtimeDataSource {
 
   Stream<DeviceEvent> watchUser(String userId) {
     stop();
-    final name = _channel = 'user-$userId';
+    final name = _channel = 'private-user-$userId'; // changed
     AppLogger.d('DeviceEvents', 'watchUser($userId) → $name');
     final ctrl = _ctrl = StreamController<DeviceEvent>.broadcast();
     final ch = _conn.acquire(name);
@@ -40,7 +40,7 @@ class DeviceEventsRealtimeDataSource {
   }
 
   void _listen(
-    PublicChannel ch,
+    PrivateChannel ch, // changed
     String event,
     StreamController<DeviceEvent> ctrl,
     DeviceEvent Function(Map<String, dynamic>) parse,

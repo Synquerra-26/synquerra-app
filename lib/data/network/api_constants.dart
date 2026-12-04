@@ -11,6 +11,7 @@ class ApiConstants {
   static String deleteUser(String userId) => '/api/v1/users/$userId';
   static const String refreshToken = '/api/v1/auth/refresh-token';
   static const String signOut = '/api/v1/auth/sign-out';
+  static const String pusherAuth = '/api/v1/pusher/auth';
 
   // ── SignUp & Ownership ────────────────────────────
   static const String createPerson = '/api/v1/persons';
@@ -86,6 +87,7 @@ class ApiConstants {
   static const String updatephone = '/api/v1/device-settings/update-phones';
   static const String sendQueryCommand =
       '/api/v1/device-settings/send-query-command';
+  static const String resetDevice = '/api/v1/device-settings/reset-device';
 
   // ── Mode Conditions ───────────
   static const String geofenceMode = '/api/v1/modes/query';
@@ -116,7 +118,7 @@ class ApiConstants {
 
   // ── Realtime (Soketi) ─────────────────────────────
   static const String soketiHost = 'websocket.synquerra.com';
-  static const int soketiPort = 6001;
+  static const int soketiPort = 443;
   static const String soketiKey = String.fromEnvironment('SOKETI_APP_KEY');
   static const bool soketiUseTLS = true;
 

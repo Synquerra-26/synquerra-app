@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/entities/device/device_entity.dart';
+import '../../../themes/app_text_styles.dart';
 import '../../../themes/app_tokens.dart';
 import '../../../themes/colors.dart';
+import '../../../utils/app_icons.dart';
 import '../../../utils/colour_util.dart';
-import 'device_card/battery_gauge.dart';
-import 'device_card/gps_readout.dart';
-import 'device_card/signal_meter.dart';
-import 'device_card/status_dot.dart';
+import '../../../utils/unit_formatter.dart';
+import '../../../widgets/app_surfaces.dart';
+import '../../../widgets/user_avatar.dart'; // adjust path
 
 class DeviceCard extends StatelessWidget {
   final DeviceEntity device;
-  final String currentUserFullName;
+  final String currentUserFullName; // unused
   final List deviceAlerts;
   final VoidCallback onTap;
-  final VoidCallback? onSettingsTap;
-  final VoidCallback? onViewModesTap;
+  final VoidCallback? onSettingsTap; // unused
+  final VoidCallback? onViewModesTap; // unused
 
   const DeviceCard({
     super.key,
@@ -27,210 +28,173 @@ class DeviceCard extends StatelessWidget {
     this.onViewModesTap,
   });
 
-  Color get _railColor => deviceSeverityColor(deviceAlerts);
   bool get _isOnline => device.isOnline ?? false;
 
   @override
   Widget build(BuildContext context) {
-    final currentMode = device.currentMode;
+    final secondary = AppColors.textSecondary(context);
+    final statusColor = _isOnline ? AppColors.success : AppColors.offline;
+    final temp = device.temperature;
+    final charging = device.isCharging ?? false;
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.surface(context),
-          borderRadius: AppRadius.lgAll,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow(context).withValues(alpha: AppAlpha.tint),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 5, color: _railColor),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          children: [
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ---------- Row 1: avatar + name | temp, signal, battery, status
+                  Row(
                     children: [
-                      // Header Row
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              device.displayOwnerName,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary(context),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          StatusDot(
-                            state: _isOnline,
-                            onLabel: 'ONLINE',
-                            offLabel: 'OFFLINE',
-                            onColor: AppColors.success,
-                          ),
-                        ],
+                      UserAvatar(
+                        name: device.displayOwnerName,
+                        photoUrl: device.displayProfilePhoto,
+                        radius: AppSize.avatarSm / 2,
                       ),
-                      const SizedBox(height: 12),
-
-                      // Metrics Panel
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.textSecondary(
-                            context,
-                          ).withValues(alpha: AppAlpha.tint),
-                          borderRadius: AppRadius.mdAll,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            BatteryGauge(
-                              batteryLevel: device.battery,
-                              isCharging: device.isCharging ?? false,
-                            ),
-                            const PanelDivider(),
-                            SignalMeter(signal: device.signal),
-                            const PanelDivider(),
-                            GpsReadout(gpsStrength: device.gpsStrength),
-                          ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          device.displayOwnerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.cardTitle.copyWith(
+                            color: AppColors.textPrimary(context),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-
-                      // -------------------------------------------------------
-                      // Location, Temp & Mode Row with Dynamic Spacers
-                      // -------------------------------------------------------
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Zone Location (Flexible multi-line text)
-                          Flexible(
-                            flex: 3,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.location_on_rounded,
-                                  size: 13,
-                                  color: AppColors.textSecondary(context),
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Zone : ${device.geoidLocation ?? 'N/A'}',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontFamily: 'monospace',
-                                      color: AppColors.textSecondary(context),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Spacer before Temperature
-                          if (device.temperature != null) ...[
-                            const Spacer(),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.thermostat_rounded,
-                                  size: 13,
-                                  color: AppColors.textSecondary(context),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                Text(
-                                  device.temperature!,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontFamily: 'monospace',
-                                    color: AppColors.textSecondary(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-
-                          // Spacer after Temperature / before Mode Badge
-                          const Spacer(),
-
-                          // Mode Badge (Flexible multi-line text)
-                          Flexible(
-                            flex: 2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.info.withValues(
-                                  alpha: AppAlpha.tint,
-                                ),
-                                borderRadius: AppRadius.lgAll,
-                                border: Border.all(
-                                  color: AppColors.info.withValues(
-                                    alpha: AppAlpha.border,
-                                  ),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Text(
-                                currentMode,
-                                maxLines: 2,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.info,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: AppSpacing.sm),
+                      if (temp != null) ...[
+                        Icon(
+                          AppIcons.temperature(temp),
+                          size: AppSize.icon,
+                          color: temperatureColor(temp),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
+                      _SignalBars(signal: device.signal),
+                      const SizedBox(width: AppSpacing.sm),
+                      Icon(
+                        charging
+                            ? AppIcons.charging
+                            : AppIcons.battery(device.battery),
+                        size: AppSize.icon,
+                        color: charging
+                            ? AppColors.success
+                            : batteryColor(device.battery),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      InfoPill(
+                        label: _isOnline ? 'ONLINE' : 'OFFLINE',
+                        fontSize: AppTextStyles.nanoSize,
+                        dotColor: statusColor,
+                        background: AppAlpha.withTint(statusColor),
+                        foreground: statusColor,
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+
+                  // ---------- Row 2: zone | mode
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.address,
+                              size: AppSize.iconSm,
+                              color: secondary,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                'Zone : ${device.geoidLocation ?? 'N/A'}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.mono.copyWith(
+                                  fontSize: 11,
+                                  color: secondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Flexible(
+                        child: InfoPill(
+                          label: device.currentMode,
+                          background: AppAlpha.withTint(AppColors.info),
+                          foreground: AppColors.info,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Severity accent on the left edge
+            Positioned(
+              left: 0,
+              top: AppSpacing.md,
+              bottom: AppSpacing.md,
+              width: AppSize.stroke * 2,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: deviceSeverityColor(deviceAlerts),
+                  borderRadius: const BorderRadius.horizontal(
+                    right: Radius.circular(AppSpacing.xs),
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class PanelDivider extends StatelessWidget {
-  const PanelDivider({super.key});
+class _SignalBars extends StatelessWidget {
+  final int? signal;
+  const _SignalBars({required this.signal});
+
+  static const _heights = [6.0, 9.0, 12.0, 15.0];
+  static const _barWidth = 3.0;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 34,
-      color: AppColors.textSecondary(context).withValues(alpha: AppAlpha.tint),
+    final filled = UnitFormatter.signalBarsFilled(signal);
+    final active = signalColor(signal);
+    final inactive = AppAlpha.withAlpha(
+      AppColors.textSecondary(context),
+      AppAlpha.fill,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(4, (i) {
+        return Container(
+          width: _barWidth,
+          height: _heights[i],
+          margin: EdgeInsets.only(left: i == 0 ? 0 : AppSpacing.xs / 2),
+          decoration: BoxDecoration(
+            color: i < filled ? active : inactive,
+            borderRadius: AppRadius.smAll,
+          ),
+        );
+      }),
     );
   }
 }

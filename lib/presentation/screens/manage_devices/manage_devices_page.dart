@@ -33,14 +33,19 @@ class _ManageDevicesPageState extends State<ManageDevicesPage> {
     ]);
   }
 
-  Future<void> _awaitDone(String deviceId) async {
+  /// Waits until the bloc finishes processing [deviceId].
+  /// Returns true only if it finished without an error.
+  /// A timeout is treated as failure so the UI never hangs.
+  Future<bool> _awaitDone(String deviceId) async {
     final bloc = context.read<ManageDevicesBloc>();
-    // Listen until processing finished OR an error occurs to prevent infinite hangs
-    await bloc.stream.firstWhere(
-      (s) =>
-          (s is ManageDevicesLoaded && s.processingDeviceId != deviceId) ||
-          s is ManageDevicesError, // Adjust according to your error state class name
-    );
+    final s = await bloc.stream
+        .firstWhere(
+          (s) =>
+              (s is ManageDevicesLoaded && s.processingDeviceId != deviceId) ||
+              s is ManageDevicesError,
+        )
+        .timeout(const Duration(seconds: 30), onTimeout: () => bloc.state);
+    return s is ManageDevicesLoaded && s.errorMessage == null;
   }
 
   @override
@@ -76,7 +81,7 @@ class _ManageDevicesPageState extends State<ManageDevicesPage> {
             : resolvedPersonId;
         if (targetPersonId.isEmpty) {
           AppSnackBar.error(context, 'Cannot assign: User ID is missing.');
-          return;
+          return false;
         }
 
         context.read<ManageDevicesBloc>().add(
@@ -86,15 +91,15 @@ class _ManageDevicesPageState extends State<ManageDevicesPage> {
             associationType: associationType,
           ),
         );
-        await _awaitDone(deviceId);
+        return _awaitDone(deviceId);
       },
       onUnassignDevice: (deviceId, personId, associationType) async {
         final targetPersonId = personId.isNotEmpty
             ? personId
             : resolvedPersonId;
         if (targetPersonId.isEmpty) {
-          AppSnackBar.error(context, 'Cannot assign: User ID is missing.');
-          return;
+          AppSnackBar.error(context, 'Cannot unassign: User ID is missing.');
+          return false;
         }
 
         context.read<ManageDevicesBloc>().add(
@@ -104,7 +109,7 @@ class _ManageDevicesPageState extends State<ManageDevicesPage> {
             associationType: associationType,
           ),
         );
-        await _awaitDone(deviceId);
+        return _awaitDone(deviceId);
       },
     );
   }

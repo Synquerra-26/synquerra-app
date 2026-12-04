@@ -41,7 +41,6 @@ class ModePickerRow extends StatelessWidget {
             orElse: () => modes.first,
           );
     final collapsed = autoModeSwitch || modes.isEmpty;
-
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -57,22 +56,27 @@ class ModePickerRow extends StatelessWidget {
           ),
           Padding(
             padding: AppSpacing.mdHorizontal,
-            child: active == null
-                ? Padding(
-                    padding: AppSpacing.lgVertical,
-                    child: Center(
-                      child: Text(
-                        'No modes available',
-                        style: AppTextStyles.metaWithColor(context),
+            child: AnimatedSize(
+              duration: AppMotion.base,
+              curve: AppMotion.curve,
+              alignment: Alignment.topCenter,
+              child: active == null
+                  ? Padding(
+                      padding: AppSpacing.lgVertical,
+                      child: Center(
+                        child: Text(
+                          'No modes available',
+                          style: AppTextStyles.metaWithColor(context),
+                        ),
                       ),
+                    )
+                  : _CurrentModeHero(
+                      mode: active,
+                      liveModeName: liveModeName,
+                      isAuto: autoModeSwitch,
+                      isSwitching: isSwitching,
                     ),
-                  )
-                : _CurrentModeHero(
-                    mode: active,
-                    liveModeName: liveModeName,
-                    isAuto: autoModeSwitch,
-                    isSwitching: isSwitching,
-                  ),
+            ),
           ),
           AnimatedSize(
             duration: AppMotion.base,
@@ -184,9 +188,8 @@ class _CurrentModeHero extends StatelessWidget {
     final on = AppColors.onPrimary(context);
     final soft = AppAlpha.withAlpha(on, AppAlpha.fill);
     final muted = AppAlpha.withAlpha(on, AppAlpha.strong);
-    // at the top of build():
     final live = liveModeName?.trim();
-    final name = (live != null && live.isNotEmpty) ? live : mode.name;
+    final name = (isAuto && live != null && live.isNotEmpty) ? live : mode.name;
     final desc = mode.description.isNotEmpty
         ? mode.description
         : 'Location updates every ${UnitFormatter.formatDuration(mode.normalSendingInterval)}';
@@ -243,45 +246,48 @@ class _CurrentModeHero extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Mode details',
-                icon: Icon(Icons.info_outline_rounded, color: on),
-                onPressed: () => showModeDetailsSheet(context, mode),
-              ),
+              if (!isAuto)
+                IconButton(
+                  tooltip: 'Mode details',
+                  icon: Icon(Icons.info_outline_rounded, color: on),
+                  onPressed: () => showModeDetailsSheet(context, mode),
+                ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          AnimatedSize(
-            duration: AppMotion.base,
-            curve: AppMotion.curve,
-            alignment: Alignment.topLeft,
-            child: AnimatedText(
-              desc,
-              maxLines: 2,
-              style: AppTextStyles.bodyWithColor(context, color: on),
+          if (!isAuto) ...[
+            const SizedBox(height: AppSpacing.md),
+            AnimatedSize(
+              duration: AppMotion.base,
+              curve: AppMotion.curve,
+              alignment: Alignment.topLeft,
+              child: AnimatedText(
+                desc,
+                maxLines: 2,
+                style: AppTextStyles.bodyWithColor(context, color: on),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _HeroChip(
-                icon: Icons.schedule_rounded,
-                label:
-                    'Every ${UnitFormatter.formatDuration(mode.normalSendingInterval)}',
-                fill: soft,
-                color: on,
-              ),
-              _HeroChip(
-                icon: Icons.sos_rounded,
-                label:
-                    'SOS ${UnitFormatter.formatDuration(mode.sosSendingInterval)}',
-                fill: soft,
-                color: on,
-              ),
-            ],
-          ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                _HeroChip(
+                  icon: Icons.schedule_rounded,
+                  label:
+                      'Every ${UnitFormatter.formatDuration(mode.normalSendingInterval)}',
+                  fill: soft,
+                  color: on,
+                ),
+                _HeroChip(
+                  icon: Icons.sos_rounded,
+                  label:
+                      'SOS ${UnitFormatter.formatDuration(mode.sosSendingInterval)}',
+                  fill: soft,
+                  color: on,
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

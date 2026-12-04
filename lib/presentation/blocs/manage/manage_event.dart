@@ -54,3 +54,11 @@ class ManagePhoneNumbersUpdateRequested extends ManageEvent {
   @override
   List<Object?> get props => [deviceId, phoneNum1, phoneNum2];
 }
+
+class ManageDeviceResetRequested extends ManageEvent {
+  final String deviceId;
+  const ManageDeviceResetRequested(this.deviceId);
+
+  @override
+  List<Object?> get props => [deviceId];
+}

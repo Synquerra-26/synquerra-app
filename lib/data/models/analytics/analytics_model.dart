@@ -11,6 +11,7 @@ class AnalyticsModel {
   final double? speed;
   final String? battery;
   final String? signal;
+  final String? gnssQuality;
   final String deviceTimestamp;
   final String? type;
   final String? temperature;
@@ -31,6 +32,7 @@ class AnalyticsModel {
     this.speed,
     this.battery,
     this.signal,
+    this.gnssQuality,
     this.temperature,
     this.phone1,
     this.phone2,
@@ -53,6 +55,7 @@ class AnalyticsModel {
     battery: json['battery']?.toString(),
     signal: json['signal']?.toString(),
     temperature: json['temperature']?.toString(),
+    gnssQuality: json['gnssQuality']?.toString(),
     alert: json['alert'] as String?,
     modeName: (json['mode'] as Map<String, dynamic>?)?['name'] as String?,
     deviceTimestamp: json['deviceTimestamp'] as String? ?? '',
@@ -76,6 +79,7 @@ class AnalyticsModel {
     battery: battery != null ? int.tryParse(battery!) : null,
     signal: signal != null ? int.tryParse(signal!) : null,
     temperature: temperature,
+    gnssQuality: gnssQuality,
     phone1: "No Primary Number",
     phone2: "No Secondary Number",
     alert: alert,
@@ -95,9 +99,9 @@ class GeofenceData {
   const GeofenceData({this.geofenceName, this.geofenceNumber, this.geofenceId});
 
   factory GeofenceData.fromJson(Map<String, dynamic> json) => GeofenceData(
-    geofenceName: json['geofence_name'] as String?,
-    geofenceNumber: json['geofence_number'] as String?,
-    geofenceId: json['geofence_id'] as String?,
+    geofenceName: json['geofenceName'] as String?,
+    geofenceNumber: json['geofenceNumber'] as String?,
+    geofenceId: json['geofenceId'] as String?,
   );
 }
 
